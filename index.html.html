@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zepto E-Commerce Analytics — May 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08080f;--card:#0e0e1c;--card2:#12122200;--border:#1e1e35;--border2:#2a2a45;
+  --purple:#7B2FBE;--purple-l:#a855f7;--purple-g:linear-gradient(135deg,#7B2FBE,#a855f7);
+  --green:#22d67a;--blue:#4fa3e8;--amber:#f5a623;--red:#f0455f;--pink:#d4537e;
+  --indigo:#818cf8;--text:#eeeef8;--muted:#52527a;--sub:#8888b0;--mid:#b0b0d0;
+  --glow-purple:rgba(168,85,247,.18);--glow-green:rgba(34,214,122,.15);
+  --glass:rgba(255,255,255,.03);--glass-border:rgba(255,255,255,.07);
+}
+html,body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-family:'Inter',sans-serif}
+
+/* ── BACKGROUND GRID ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(123,47,190,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(123,47,190,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+/* ── AMBIENT GLOW ── */
+body::after{
+  content:'';position:fixed;top:-40%;left:30%;width:700px;height:700px;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(123,47,190,.07) 0%,transparent 70%);
+}
+
+/* TOP BAR */
+.top-bar{
+  background:rgba(14,14,28,.92);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;
+  height:52px;
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+}
+.hdr-l{display:flex;align-items:center;gap:12px}
+.logo{
+  background:var(--purple-g);color:#fff;
+  font-size:11px;font-weight:800;padding:5px 14px;
+  border-radius:6px;letter-spacing:1.2px;
+  box-shadow:0 0 20px rgba(168,85,247,.35);
+  font-family:'Inter',sans-serif;
+}
+.htitle{color:var(--text);font-size:13px;font-weight:600;letter-spacing:-.2px}
+.hdr-sep{color:var(--border2);font-size:16px}
+.hdr-period{color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.live-clock{
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--sub);
+  background:#0e0e1c;border:1px solid var(--border);padding:4px 10px;border-radius:6px;
+  letter-spacing:.5px;
+}
+.badge{background:rgba(30,30,56,.8);border:1px solid var(--border);color:var(--sub);font-size:9px;padding:4px 12px;border-radius:20px;font-family:'JetBrains Mono',monospace;letter-spacing:.3px}
+.live-badge{
+  background:rgba(13,46,26,.9);border:1px solid rgba(34,214,122,.3);
+  color:var(--green);font-size:9px;padding:4px 11px;border-radius:20px;
+  display:flex;align-items:center;gap:5px;font-weight:600;letter-spacing:.4px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;box-shadow:0 0 6px var(--green)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+/* TABS */
+.tabs{
+  display:flex;gap:2px;padding:0 24px;
+  border-bottom:1px solid var(--border);
+  background:rgba(8,8,15,.85);backdrop-filter:blur(12px);
+  position:sticky;top:52px;z-index:90;
+}
+.tab{
+  padding:13px 20px;font-size:11px;font-weight:600;color:var(--muted);
+  cursor:pointer;border-bottom:2px solid transparent;
+  transition:all .22s;letter-spacing:.3px;
+  display:flex;align-items:center;gap:6px;
+}
+.tab:hover{color:var(--sub)}
+.tab.active{color:var(--purple-l);border-bottom-color:var(--purple-l)}
+/* PAGES */
+.page{display:none;padding:18px 24px;flex-direction:column;gap:14px;position:relative;z-index:1}
+.page.active{display:flex}
+/* GRID */
+.row{display:grid;gap:12px}
+.r8{grid-template-columns:repeat(8,minmax(0,1fr))}
+.r3{grid-template-columns:1.6fr 1fr 1fr}
+.r3b{grid-template-columns:1.4fr 1fr 1fr}
+.r3c{grid-template-columns:1fr 1fr 1fr}
+.r2{grid-template-columns:1fr 1fr}
+.r4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.r8{grid-template-columns:repeat(4,1fr)}.r3,.r3b,.r3c,.r2{grid-template-columns:1fr}.r4{grid-template-columns:repeat(2,1fr)}}
+/* CARDS */
+.card{
+  background:linear-gradient(145deg,rgba(18,18,34,.95),rgba(12,12,24,.98));
+  border:1px solid var(--border);
+  border-radius:14px;padding:14px 16px;
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:all .28s cubic-bezier(.4,0,.2,1);
+  position:relative;
+  box-shadow:0 2px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.card::before{
+  content:'';position:absolute;inset:0;border-radius:14px;
+  background:linear-gradient(135deg,rgba(123,47,190,.04),transparent 60%);
+  pointer-events:none;
+}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{
+  border-color:rgba(168,85,247,.45);
+  box-shadow:0 0 0 1px rgba(168,85,247,.15),0 8px 32px rgba(123,47,190,.22),0 2px 8px rgba(0,0,0,.5);
+  transform:translateY(-2px);
+}
+.card.clickable::after{
+  content:'↗';position:absolute;top:12px;right:13px;
+  font-size:11px;color:var(--purple-l);opacity:0;transition:opacity .2s;
+}
+.card.clickable:hover::after{opacity:1}
+/* KPI */
+.kicon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;margin-bottom:6px;flex-shrink:0}
+.klbl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.kval{font-size:16px;font-weight:700;color:var(--text);line-height:1}
+.kdelta{font-size:9px;margin-top:4px;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--sub)}
+.chip{font-size:8px;padding:2px 6px;border-radius:6px;font-weight:600}
+.chip-g{background:#0d2e1a;color:var(--green)}.chip-b{background:#0d1a2e;color:var(--blue)}
+/* CHART */
+.ct{font-size:11px;font-weight:600;color:var(--mid);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.ct span{font-size:9px;color:var(--muted);font-weight:400}
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;flex-shrink:0}
+.li{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--sub)}
+.lsq{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.cw{position:relative;flex:1;min-height:150px}
+/* KPI */
+.kicon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:8px;flex-shrink:0}
+.klbl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;font-weight:600}
+.kval{font-size:17px;font-weight:800;color:var(--text);line-height:1;letter-spacing:-.5px;font-family:'Inter',sans-serif}
+.kdelta{font-size:9px;margin-top:5px;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--sub)}
+.chip{font-size:8px;padding:2px 7px;border-radius:6px;font-weight:700;letter-spacing:.2px}
+.chip-g{background:rgba(34,214,122,.12);color:var(--green)}.chip-b{background:rgba(79,163,232,.12);color:var(--blue)}
+/* CHART */
+.ct{font-size:11px;font-weight:600;color:var(--mid);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;letter-spacing:-.1px}
+.ct span{font-size:9px;color:var(--muted);font-weight:400}
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;flex-shrink:0}
+.li{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--sub)}
+.lsq{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.cw{position:relative;flex:1;min-height:150px}
+/* BARS */
+.mb{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.mbl{font-size:9px;color:var(--sub);width:68px;flex-shrink:0}
+.mbt{flex:1;background:rgba(30,30,56,.8);border-radius:4px;height:7px;overflow:hidden}
+.mbf{height:7px;border-radius:4px}
+.mbv{font-size:9px;color:var(--mid);width:40px;text-align:right;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+/* FUNNEL */
+.fs{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.fsl{font-size:9px;color:var(--sub);width:80px;flex-shrink:0;font-weight:500}
+.fsb{height:24px;border-radius:6px;display:flex;align-items:center;padding:0 12px;cursor:pointer;transition:filter .2s,transform .15s;position:relative;overflow:hidden}
+.fsb::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)}
+.fsb:hover{filter:brightness(1.2);transform:scaleX(1.01)}
+.fsv{font-size:9px;font-weight:700;color:#fff;font-family:'JetBrains Mono',monospace}
+.fsp{font-size:8px;color:rgba(255,255,255,.6);margin-left:6px}
+.fsdrop{font-size:8px;color:var(--red);margin-left:auto}
+/* SEGMENT */
+.sr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.si{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.sn{font-size:10px;color:var(--mid);font-weight:600}
+.ss{font-size:8px;color:var(--muted)}
+.sv{font-size:13px;font-weight:700;color:var(--text)}
+.dv{border:none;border-top:1px solid var(--border);margin:6px 0}
+/* COHORT */
+.rc{font-size:8px;color:var(--muted);text-align:center;padding:3px;font-family:'JetBrains Mono',monospace}
+.rl{font-size:8px;color:var(--sub);display:flex;align-items:center}
+.rb{border-radius:4px;height:22px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s;font-family:'JetBrains Mono',monospace}
+.rb:hover{transform:scale(1.1);box-shadow:0 0 12px rgba(168,85,247,.4)}
+/* GBOX */
+.gbox{
+  background:linear-gradient(145deg,rgba(18,18,34,.95),rgba(12,12,24,.98));
+  border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  cursor:pointer;transition:all .25s;
+}
+.gbox:hover{
+  background:linear-gradient(145deg,rgba(25,25,50,.95),rgba(18,18,34,.98));
+  transform:translateY(-2px);
+  box-shadow:0 8px 28px rgba(123,47,190,.18);
+}
+.glbl{font-size:9px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.8px;text-align:center;font-weight:600}
+.gval{font-size:22px;font-weight:800;line-height:1;letter-spacing:-1px;font-family:'Inter',sans-serif}
+.gbar{border-radius:4px;height:4px;width:85%;margin-top:10px;background:rgba(30,30,56,.8)}
+.gbar-fill{height:4px;border-radius:4px;transition:width 1.4s cubic-bezier(.16,1,.3,1)}
+/* INSIGHT TAG */
+.insight-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(26,13,46,.8);border:1px solid rgba(168,85,247,.25);
+  color:var(--purple-l);font-size:8px;padding:3px 8px;border-radius:10px;margin-top:5px;
+  font-weight:600;letter-spacing:.2px;
+}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal-overlay.open{display:flex}
+.modal{
+  background:linear-gradient(145deg,#14142a,#0e0e1e);
+  border:1px solid var(--border2);border-radius:18px;padding:28px;
+  max-width:700px;width:92%;max-height:88vh;overflow-y:auto;
+  position:relative;animation:modalIn .28s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 40px 80px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.05);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{
+  position:absolute;top:16px;right:18px;
+  background:rgba(255,255,255,.06);border:1px solid var(--border);
+  color:var(--muted);font-size:16px;cursor:pointer;
+  transition:all .2s;line-height:1;width:28px;height:28px;
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{color:var(--text);background:rgba(255,255,255,.1)}
+.modal-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px;letter-spacing:-.3px}
+.modal-sub{font-size:11px;color:var(--muted);margin-bottom:18px}
+.modal-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.mstat{background:rgba(30,30,60,.6);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.mstat-v{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.mstat-l{font-size:9px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.4px}
+.insight-box{
+  background:rgba(30,30,60,.5);border-radius:10px;padding:12px 14px;
+  margin-bottom:14px;font-size:11px;color:var(--sub);line-height:1.8;
+  border-left:3px solid var(--purple);
+}
+.modal-list{display:flex;flex-direction:column;gap:7px}
+.ml-item{
+  display:flex;align-items:center;gap:8px;padding:10px 13px;
+  background:rgba(30,30,60,.4);border:1px solid var(--border);
+  border-radius:10px;cursor:pointer;transition:all .2s;
+}
+.ml-item:hover{background:rgba(40,40,70,.6);border-color:rgba(168,85,247,.3)}
+.ml-rank{font-size:10px;color:var(--muted);width:18px;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.ml-name{flex:1;font-size:11px;color:var(--mid)}
+.ml-bar{flex:2;background:rgba(22,22,40,.8);border-radius:3px;height:5px;overflow:hidden}
+.ml-fill{height:5px;border-radius:3px}
+.ml-val{font-size:11px;font-weight:700;color:var(--text);width:55px;text-align:right;font-family:'JetBrains Mono',monospace}
+.ml-delta{font-size:9px;width:42px;text-align:right}
+/* SUMMARY STRIP */
+.summary-strip{
+  background:linear-gradient(135deg,rgba(123,47,190,.1),rgba(99,102,241,.06));
+  border:1px solid rgba(123,47,190,.25);border-radius:14px;
+  padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  position:relative;overflow:hidden;
+}
+.summary-strip::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(168,85,247,.5),transparent);
+}
+.ss-item{text-align:center;padding:0 4px}
+.ss-val{font-size:15px;font-weight:800;color:var(--purple-l);letter-spacing:-.4px;font-family:'Inter',sans-serif}
+.ss-lbl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px;font-weight:600}
+/* ALERT */
+.alert-banner{
+  background:rgba(231,76,60,.08);border:1px solid rgba(231,76,60,.22);
+  border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:8px;
+  font-size:10px;color:var(--red);line-height:1.5;
+}
+.alert-green{background:rgba(34,214,122,.08);border-color:rgba(34,214,122,.22);color:var(--green)}
+.alert-amber{background:rgba(245,166,35,.08);border-color:rgba(245,166,35,.22);color:var(--amber)}
+/* SECTION LABEL */
+.section-label{
+  font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;
+  letter-spacing:1.2px;padding:2px 0;display:flex;align-items:center;gap:10px;
+}
+.section-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+/* TREND MINI */
+.trend-mini{display:flex;align-items:flex-end;gap:1px;height:22px;margin-top:6px}
+.trend-bar{border-radius:2px;flex:1;min-width:3px;transition:height .5s ease}
+/* RING */
+.ring-wrap{position:relative;width:76px;height:76px;flex-shrink:0;cursor:pointer}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;letter-spacing:-.5px}
+.ring-lbl{font-size:8px;color:var(--muted);text-align:center;margin-top:3px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+/* HEATMAP */
+.heatmap-cell{border-radius:4px;cursor:pointer;transition:transform .15s,filter .15s,box-shadow .15s}
+.heatmap-cell:hover{transform:scale(1.14);filter:brightness(1.4);box-shadow:0 0 10px currentColor}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+/* FADE */
+.fade-in{animation:fadeIn .45s cubic-bezier(.16,1,.3,1)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+/* EXPORT */
+.export-btn{
+  background:rgba(123,47,190,.15);border:1px solid rgba(168,85,247,.3);
+  color:var(--purple-l);font-size:10px;padding:6px 14px;border-radius:8px;
+  cursor:pointer;transition:all .2s;font-weight:600;font-family:'Inter',sans-serif;
+}
+.export-btn:hover{background:rgba(123,47,190,.28);border-color:var(--purple-l);box-shadow:0 0 16px rgba(168,85,247,.2)}
+/* SEARCH */
+.search-box{
+  background:rgba(20,20,40,.8);border:1px solid var(--border);
+  border-radius:8px;padding:6px 14px;color:var(--text);font-size:11px;
+  width:190px;outline:none;transition:all .2s;font-family:'Inter',sans-serif;
+}
+.search-box:focus{border-color:rgba(168,85,247,.5);box-shadow:0 0 0 3px rgba(168,85,247,.1)}
+.search-box::placeholder{color:var(--muted)}
+/* PAYMENT BARS */
+.pay-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pay-lbl{font-size:9px;color:var(--sub);width:64px;flex-shrink:0;font-weight:500}
+.pay-track{flex:1;background:rgba(30,30,56,.8);border-radius:4px;height:8px;overflow:hidden}
+.pay-fill{height:8px;border-radius:4px}
+.pay-val{font-size:9px;color:var(--mid);width:52px;text-align:right;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+/* DELIVERY STAT */
+.del-stat{
+  background:rgba(20,20,40,.8);border:1px solid var(--border);
+  border-radius:10px;padding:12px;text-align:center;
+}
+.del-stat-v{font-size:19px;font-weight:800;letter-spacing:-.5px}
+.del-stat-l{font-size:9px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+
+/* ── PREMIUM NEW STYLES ── */
+
+/* AI Insight Panel */
+.ai-insight-panel{
+  background:linear-gradient(135deg,rgba(123,47,190,.1),rgba(99,102,241,.06));
+  border:1px solid rgba(168,85,247,.25);
+  border-radius:14px;padding:14px 18px;
+  display:flex;align-items:flex-start;gap:12px;
+  position:relative;overflow:hidden;
+}
+.ai-insight-panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(168,85,247,.6),rgba(99,102,241,.6),transparent);
+}
+.ai-icon{
+  width:32px;height:32px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(135deg,#7B2FBE,#a855f7);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  box-shadow:0 0 20px rgba(168,85,247,.4);
+}
+.ai-content{flex:1}
+.ai-label{font-size:9px;color:var(--purple-l);font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.ai-text{font-size:11px;color:var(--mid);line-height:1.7}
+.ai-chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ai-chip{
+  font-size:8px;padding:3px 9px;border-radius:8px;font-weight:600;
+  background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.2);color:var(--purple-l);
+  cursor:pointer;transition:all .2s;
+}
+.ai-chip:hover{background:rgba(168,85,247,.22);border-color:var(--purple-l)}
+
+/* Sparkline numbers */
+.sparkline-val{
+  font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);
+  margin-top:2px;display:flex;justify-content:space-between;
+}
+
+/* Performance Score Ring */
+.perf-score{
+  display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(145deg,rgba(18,18,34,.95),rgba(12,12,24,.98));
+  border:1px solid var(--border);border-radius:14px;padding:16px;
+  position:relative;overflow:hidden;
+}
+.perf-score::before{
+  content:'';position:absolute;inset:0;border-radius:14px;
+  background:radial-gradient(circle at 50% 100%,rgba(123,47,190,.08),transparent 70%);
+}
+
+/* Animated counter */
+.counter-val{
+  font-size:17px;font-weight:800;color:var(--text);line-height:1;
+  letter-spacing:-.5px;font-family:'Inter',sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Tooltip-like stat badge */
+.stat-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(22,22,44,.9);border:1px solid var(--border2);
+  border-radius:6px;padding:2px 8px;font-size:9px;color:var(--sub);
+  font-family:'JetBrains Mono',monospace;
+}
+
+/* City bar premium */
+.city-bar-wrap{margin-bottom:10px;cursor:pointer;transition:transform .15s}
+.city-bar-wrap:hover{transform:translateX(2px)}
+.city-bar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.city-bar-name{font-size:10px;color:var(--mid);font-weight:600}
+.city-bar-val{font-size:10px;color:var(--text);font-weight:700;font-family:'JetBrains Mono',monospace}
+.city-bar-track{background:rgba(30,30,56,.8);border-radius:4px;height:8px;overflow:hidden;position:relative}
+.city-bar-fill{height:8px;border-radius:4px;position:relative;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.city-bar-fill::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:3px;
+  background:rgba(255,255,255,.4);border-radius:0 4px 4px 0;
+}
+.city-bar-delta{font-size:8px;color:var(--green);margin-top:2px;text-align:right;font-weight:600}
+
+/* Pincode item */
+.pin-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  background:rgba(20,20,40,.6);border:1px solid var(--border);
+  border-radius:10px;cursor:pointer;transition:all .2s;margin-bottom:7px;
+}
+.pin-item:hover{background:rgba(30,30,60,.8);border-color:rgba(168,85,247,.3);transform:translateX(2px)}
+.pin-rank{
+  width:22px;height:22px;border-radius:6px;
+  background:var(--purple-g);display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.pin-info{flex:1}
+.pin-name{font-size:10px;color:var(--mid);font-weight:600}
+.pin-code{font-size:8px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.pin-orders{font-size:12px;font-weight:700;color:var(--text);font-family:'JetBrains Mono',monospace}
+.pin-delta{font-size:9px;font-weight:600}
+
+/* Product item */
+.prod-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  background:rgba(20,20,40,.6);border:1px solid var(--border);
+  border-radius:10px;cursor:pointer;transition:all .2s;margin-bottom:6px;
+}
+.prod-item:hover{background:rgba(30,30,60,.8);border-color:rgba(168,85,247,.3)}
+.prod-rank{width:20px;text-align:center;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-weight:600}
+.prod-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.prod-name{flex:1;font-size:10px;color:var(--mid)}
+.prod-cat{font-size:8px;color:var(--muted);margin-top:1px}
+.prod-bar-wrap{width:60px}
+.prod-bar-track{background:rgba(30,30,56,.8);border-radius:3px;height:4px}
+.prod-bar-fill{height:4px;border-radius:3px}
+.prod-rev{font-size:10px;font-weight:700;color:var(--text);width:44px;text-align:right;font-family:'JetBrains Mono',monospace}
+.prod-delta{font-size:8px;width:38px;text-align:right;font-weight:600}
+
+/* Tooltip */
+.tooltip-wrap{position:relative}
+.tooltip-wrap:hover .tooltip-box{opacity:1;transform:translateY(0)}
+.tooltip-box{
+  position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%) translateY(4px);
+  background:#1a1a30;border:1px solid var(--border2);border-radius:8px;
+  padding:6px 10px;font-size:9px;color:var(--sub);white-space:nowrap;
+  opacity:0;transition:all .2s;pointer-events:none;z-index:50;
+  box-shadow:0 4px 16px rgba(0,0,0,.5);
+}
+
+/* Mini KPI footer stats */
+.kpi-footer{display:flex;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border)}
+.kf-stat{flex:1;text-align:center}
+.kf-val{font-size:9px;font-weight:700;color:var(--sub);font-family:'JetBrains Mono',monospace}
+.kf-lbl{font-size:7px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+
+/* Header AI signal */
+.ai-signal{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.2);
+  border-radius:20px;padding:4px 12px;font-size:9px;color:var(--purple-l);
+  font-weight:600;cursor:pointer;transition:all .2s;
+}
+.ai-signal:hover{background:rgba(168,85,247,.18);border-color:rgba(168,85,247,.4)}
+.ai-signal-dot{width:6px;height:6px;border-radius:50%;background:var(--purple-l);animation:pulse 2.5s infinite}
+
+/* Score card */
+.score-card{
+  background:linear-gradient(145deg,rgba(123,47,190,.12),rgba(99,102,241,.06));
+  border:1px solid rgba(168,85,247,.2);border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;align-items:center;
+  position:relative;overflow:hidden;
+}
+.score-num{font-size:38px;font-weight:900;letter-spacing:-2px;line-height:1;font-family:'Inter',sans-serif}
+.score-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-top:4px;font-weight:600}
+.score-bar-outer{width:100%;background:rgba(30,30,56,.8);border-radius:4px;height:4px;margin-top:10px}
+.score-bar-inner{height:4px;border-radius:4px;background:var(--purple-g);transition:width 1.5s cubic-bezier(.16,1,.3,1)}
+
+/* Trend chip */
+.trend-chip{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:8px;font-weight:700;padding:2px 7px;border-radius:6px;
+}
+.trend-up{background:rgba(34,214,122,.12);color:var(--green);border:1px solid rgba(34,214,122,.2)}
+.trend-dn{background:rgba(240,69,95,.12);color:var(--red);border:1px solid rgba(240,69,95,.2)}
+
+/* Section separator with glow */
+.glow-sep{height:1px;background:linear-gradient(90deg,transparent,rgba(168,85,247,.3),rgba(99,102,241,.3),transparent);margin:2px 0}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="hdr-l">
+    <span class="logo">ZEPTO</span>
+    <span class="htitle">Analytics Command Centre</span>
+    <span class="hdr-sep">·</span>
+    <span class="hdr-period">May 2026</span>
+  </div>
+  <div class="hdr-r">
+    <div class="ai-signal" onclick="showAIPanel()" title="AI Insights">
+      <span class="ai-signal-dot"></span>
+      AI Insights
+    </div>
+    <div class="live-clock" id="liveClock">--:--:-- IST</div>
+    <input class="search-box" type="text" placeholder="⌕  Search metric..." id="searchBox" oninput="handleSearch(this.value)">
+    <span class="badge">01 – 31 May 2026</span>
+    <span class="live-badge"><span class="dot"></span>Live</span>
+    <button class="export-btn" onclick="exportData()">↓ Export</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab(0)">📊 KPIs &amp; Trends</div>
+  <div class="tab" onclick="switchTab(1)">🔄 Funnel &amp; Retention</div>
+  <div class="tab" onclick="switchTab(2)">🗺 City &amp; Segments</div>
+  <div class="tab" onclick="switchTab(3)">📦 Products &amp; Payments</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 0 — KPIs & Trends
+══════════════════════════════════════════ -->
+<div class="page active fade-in" id="page0">
+
+  <!-- AI Insight Panel -->
+  <div class="ai-insight-panel" id="aiPanel">
+    <div class="ai-icon">✦</div>
+    <div class="ai-content">
+      <div class="ai-label">✦ AI Intelligence · May 2026 Summary</div>
+      <div class="ai-text" id="aiText">May 2026 is Zepto's strongest month on record. Revenue climbed +9.8% to <strong style="color:var(--purple-l)">₹9.15M</strong> driven by a rare combination of new user surge (+18.3%) and improved conversion efficiency. The <strong style="color:var(--green)">Zepto Pass W3 promo</strong> created a measurable retention spike — cohort W3 shows 74% Week-2 retention vs 70.5% average, confirming subscription as the #1 loyalty lever. Cart abandonment at 31.6% remains the single largest revenue opportunity: recovering just 5pp = <strong style="color:var(--amber)">+₹0.19M/month</strong>.</div>
+      <div class="ai-chips">
+        <span class="ai-chip" onclick="switchTab(1)">→ View Funnel</span>
+        <span class="ai-chip" onclick="openModal('abandoned')">→ Cart Recovery</span>
+        <span class="ai-chip" onclick="openModal('returning')">→ Zepto Pass Impact</span>
+        <span class="ai-chip" onclick="switchTab(3)">→ Top Products</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-strip">
+    <div class="ss-item"><div class="ss-val counter" data-val="9.15" data-prefix="₹" data-suffix="M">₹9.15M</div><div class="ss-lbl">Gross Revenue</div></div>
+    <div class="ss-item"><div class="ss-val counter" data-val="100000" data-format="indian">1,00,000</div><div class="ss-lbl">Total Orders</div></div>
+    <div class="ss-item"><div class="ss-val counter" data-val="1.84" data-prefix="₹" data-suffix="M">₹1.84M</div><div class="ss-lbl">Net Profit</div></div>
+    <div class="ss-item"><div class="ss-val" style="color:var(--green)">20.1%</div><div class="ss-lbl">Profit Margin</div></div>
+    <div class="ss-item"><div class="ss-val" style="color:var(--purple-l)">61.5%</div><div class="ss-lbl">Retention Rate</div></div>
+    <div class="ss-item"><div class="ss-val counter" data-val="38470" data-format="indian">38,470</div><div class="ss-lbl">New Users</div></div>
+    <div class="ss-item"><div class="ss-val" style="color:var(--blue)">20.7%</div><div class="ss-lbl">Conversion Rate</div></div>
+    <div class="ss-item"><div class="ss-val" style="color:var(--amber)">₹915</div><div class="ss-lbl">Avg Order Value</div></div>
+  </div>
+
+  <div class="alert-banner alert-green">
+    ✅ <strong>May 2026 beats April across all key metrics.</strong> Revenue up +9.8% to ₹9.15M · Net profit ₹1.84M at 20.1% margin · 38,470 new users acquired (+18.3%) · Conversion rate 20.7%
+  </div>
+
+  <div class="section-label">Key Performance Indicators — click any card for full detail</div>
+  <div class="row r8">
+    <div class="card clickable" onclick="openModal('orders')">
+      <div class="kicon" style="background:rgba(123,47,190,.15)">🛒</div>
+      <div class="klbl">Total Orders</div>
+      <div class="kval counter" data-val="100000" data-format="indian">1,00,000</div>
+      <div class="kdelta up">▲ +12.4% vs Apr</div>
+      <div class="trend-mini" id="trend-orders"></div>
+    </div>
+    <div class="card clickable" onclick="openModal('revenue')">
+      <div class="kicon" style="background:rgba(34,214,122,.12)">₹</div>
+      <div class="klbl">Gross Revenue</div>
+      <div class="kval">₹9.15M</div>
+      <div class="kdelta up">▲ +9.8% vs Apr</div>
+      <div class="trend-mini" id="trend-revenue"></div>
+    </div>
+    <div class="card clickable" onclick="openModal('profit')">
+      <div class="kicon" style="background:rgba(79,163,232,.12)">📈</div>
+      <div class="klbl">Net Profit</div>
+      <div class="kval">₹1.84M</div>
+      <div class="kdelta up">▲ +7.2% vs Apr</div>
+      <div class="trend-mini" id="trend-profit"></div>
+    </div>
+    <div class="card clickable" onclick="openModal('aov')">
+      <div class="kicon" style="background:rgba(245,166,35,.12)">🧾</div>
+      <div class="klbl">Avg Order Value</div>
+      <div class="kval">₹915</div>
+      <div class="kdelta dn">▼ -2.1% vs Apr</div>
+      <div class="trend-mini" id="trend-aov"></div>
+    </div>
+    <div class="card clickable" onclick="openModal('newusers')">
+      <div class="kicon" style="background:rgba(245,235,50,.1)">👥</div>
+      <div class="klbl">New Users</div>
+      <div class="kval counter" data-val="38470" data-format="indian">38,470</div>
+      <div class="kdelta up">▲ +18.3% vs Apr</div>
+      <div class="trend-mini" id="trend-newusers"></div>
+    </div>
+    <div class="card clickable" onclick="openModal('returning')">
+      <div class="kicon" style="background:rgba(212,83,126,.12)">✅</div>
+      <div class="klbl">Returning Users</div>
+      <div class="kval counter" data-val="61530" data-format="indian">61,530</div>
+      <div class="kdelta"><span class="chip chip-g">61.5% retained</span></div>
+      <div class="trend-mini" id="trend-returning"></div>
+    </div>
+    <div class="card clickable" onclick="openModal('cart')">
+      <div class="kicon" style="background:rgba(245,166,35,.1)">🛍</div>
+      <div class="klbl">Added to Cart</div>
+      <div class="kval counter" data-val="146200" data-format="indian">1,46,200</div>
+      <div class="kdelta neu">68.4% fill rate</div>
+      <div class="trend-mini" id="trend-cart"></div>
+    </div>
+    <div class="card clickable" onclick="openModal('abandoned')">
+      <div class="kicon" style="background:rgba(240,69,95,.1)">❌</div>
+      <div class="klbl">Cart Abandoned</div>
+      <div class="kval counter" data-val="46200" data-format="indian">46,200</div>
+      <div class="kdelta dn">▼ 31.6% abandon rate</div>
+      <div class="trend-mini" id="trend-abandoned"></div>
+      <div class="insight-tag">⚠ ₹0.42M opportunity</div>
+    </div>
+  </div>
+
+  <div class="section-label">Trend Analysis</div>
+  <div class="row r3">
+    <div class="card" style="min-height:230px">
+      <div class="ct">Daily Revenue &amp; Profit — May 2026 <span>Click any point to drill down</span></div>
+      <div class="leg">
+        <span class="li"><span class="lsq" style="background:var(--purple)"></span>Revenue (₹M)</span>
+        <span class="li"><span class="lsq" style="background:var(--green)"></span>Profit (₹M)</span>
+        <span class="li"><span class="lsq" style="background:var(--amber)"></span>Orders (k)</span>
+      </div>
+      <div class="cw"><canvas id="c1"></canvas></div>
+    </div>
+    <div class="card" style="min-height:230px">
+      <div class="ct">Revenue vs Target <span>Jan – May 2026 (₹M)</span></div>
+      <div class="leg">
+        <span class="li"><span class="lsq" style="background:var(--purple)"></span>Actual</span>
+        <span class="li"><span class="lsq" style="background:var(--muted)"></span>Target</span>
+      </div>
+      <div class="cw"><canvas id="c3"></canvas></div>
+    </div>
+    <div class="card clickable" onclick="openModal('categories')" style="min-height:230px">
+      <div class="ct">Sales by Category <span>Click to explore</span></div>
+      <div class="leg">
+        <span class="li"><span class="lsq" style="background:var(--purple)"></span>Grocery 22%</span>
+        <span class="li"><span class="lsq" style="background:var(--green)"></span>Snacks 18%</span>
+        <span class="li"><span class="lsq" style="background:var(--blue)"></span>Fruits 17%</span>
+        <span class="li"><span class="lsq" style="background:var(--amber)"></span>HH 16%</span>
+        <span class="li"><span class="lsq" style="background:var(--red)"></span>Dairy 14%</span>
+        <span class="li"><span class="lsq" style="background:var(--pink)"></span>PC 13%</span>
+      </div>
+      <div class="cw"><canvas id="c2"></canvas></div>
+    </div>
+  </div>
+
+  <div class="row r4">
+    <div class="card clickable gbox" onclick="openModal('margin')">
+      <div class="glbl">Profit Margin</div>
+      <div class="gval" style="color:var(--green)">20.1%</div>
+      <div class="gbar"><div class="gbar-fill" style="width:0%;background:linear-gradient(90deg,var(--green),#16a360)" data-w="20"></div></div>
+      <div class="insight-tag" style="margin-top:10px">▲ Above 18% benchmark</div>
+    </div>
+    <div class="card clickable gbox" onclick="openModal('fillrate')">
+      <div class="glbl">Cart Fill Rate</div>
+      <div class="gval" style="color:var(--amber)">68.4%</div>
+      <div class="gbar"><div class="gbar-fill" style="width:0%;background:linear-gradient(90deg,var(--amber),#f07b14)" data-w="68"></div></div>
+      <div class="insight-tag" style="margin-top:10px;background:rgba(46,26,13,.8);border-color:rgba(245,166,35,.3);color:var(--amber)">⚡ Push reminders can add 14%</div>
+    </div>
+    <div class="card clickable gbox" onclick="openModal('retention')">
+      <div class="glbl">Retention Rate</div>
+      <div class="gval" style="color:var(--purple-l)">61.5%</div>
+      <div class="gbar"><div class="gbar-fill" style="width:0%;background:var(--purple-g)" data-w="61"></div></div>
+      <div class="insight-tag" style="margin-top:10px">▲ 12pp above industry avg</div>
+    </div>
+    <div class="card clickable gbox" onclick="openModal('conversion')">
+      <div class="glbl">Conversion Rate</div>
+      <div class="gval" style="color:var(--blue)">20.7%</div>
+      <div class="gbar"><div class="gbar-fill" style="width:0%;background:linear-gradient(90deg,var(--blue),#2e88d0)" data-w="20"></div></div>
+      <div class="insight-tag" style="margin-top:10px;background:rgba(13,26,46,.8);border-color:rgba(79,163,232,.3);color:var(--blue)">+1.8pp vs April</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 1 — Funnel & Retention
+══════════════════════════════════════════ -->
+<div class="page fade-in" id="page1">
+
+  <div class="alert-banner">
+    ⚠ <strong>Cart abandonment at 31.6% — 46,200 orders lost.</strong> Estimated ₹0.42M revenue opportunity. Recovery emails convert 18%, push notifications recover 12%.
+  </div>
+
+  <div class="row r3b">
+    <!-- Conversion Funnel -->
+    <div class="card" style="min-height:300px">
+      <div class="ct">Order Conversion Funnel <span>App Visits → Completed · Click a stage</span></div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:6px 0">
+        <div class="fs" onclick="openFunnelModal('visits')" style="cursor:pointer">
+          <div class="fsl">App Visits</div>
+          <div class="fsb" style="background:#2a1a4a;width:100%">
+            <span class="fsv">4,82,000</span><span class="fsp">100%</span>
+          </div>
+        </div>
+        <div class="fs" onclick="openFunnelModal('views')" style="cursor:pointer">
+          <div class="fsl">Product Views</div>
+          <div class="fsb" style="background:#3a1a5e;width:88%">
+            <span class="fsv">4,24,160</span><span class="fsp">88%</span><span class="fsdrop">−12%</span>
+          </div>
+        </div>
+        <div class="fs" onclick="openFunnelModal('cart')" style="cursor:pointer">
+          <div class="fsl">Added to Cart</div>
+          <div class="fsb" style="background:#4e1e7a;width:56%">
+            <span class="fsv">1,46,200</span><span class="fsp">30.3%</span><span class="fsdrop" style="color:var(--red)">−57.7% ⚠</span>
+          </div>
+        </div>
+        <div class="fs" onclick="openFunnelModal('checkout')" style="cursor:pointer">
+          <div class="fsl">Checkout</div>
+          <div class="fsb" style="background:#62259a;width:44%">
+            <span class="fsv">1,14,000</span><span class="fsp">23.6%</span><span class="fsdrop">−22%</span>
+          </div>
+        </div>
+        <div class="fs" onclick="openFunnelModal('payment')" style="cursor:pointer">
+          <div class="fsl">Payment Init</div>
+          <div class="fsb" style="background:#6e2aae;width:38%">
+            <span class="fsv">1,08,500</span><span class="fsp">22.5%</span><span class="fsdrop">−4.8%</span>
+          </div>
+        </div>
+        <div class="fs" onclick="openFunnelModal('completed')" style="cursor:pointer">
+          <div class="fsl">Completed</div>
+          <div class="fsb" style="background:var(--purple);width:30%">
+            <span class="fsv">1,00,000</span><span class="fsp">20.7%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cohort Retention -->
+    <div class="card" style="min-height:300px">
+      <div class="ct">Retention Cohort <span>Weekly drop-off · Click any cell</span></div>
+      <div id="cohort-grid" style="display:grid;grid-template-columns:54px repeat(5,1fr);gap:3px;margin-top:6px">
+        <div></div>
+        <div class="rc">Wk 1</div><div class="rc">Wk 2</div><div class="rc">Wk 3</div><div class="rc">Wk 4</div><div class="rc">Wk 5</div>
+      </div>
+      <div style="margin-top:14px;font-size:9px;color:var(--muted);line-height:1.7">
+        <div style="margin-bottom:4px">📌 <strong style="color:var(--sub)">May W3 cohort</strong> shows best W2 retention (74%) — Zepto Pass promo ran 15–21 May.</div>
+        <div style="margin-bottom:4px">📌 Average <strong style="color:var(--sub)">Week 2 retention: 70.5%</strong> across all cohorts.</div>
+        <div>📌 Users who reorder within 3 days have <strong style="color:var(--green)">89% chance</strong> of becoming loyal customers.</div>
+      </div>
+    </div>
+
+    <!-- Day of Week -->
+    <div class="card" style="min-height:300px">
+      <div class="ct">Orders by Day of Week <span>May 2026 total orders</span></div>
+      <div class="cw"><canvas id="c_dow"></canvas></div>
+      <div style="margin-top:8px;font-size:9px;color:var(--muted);line-height:1.7">
+        📌 <strong style="color:var(--sub)">Saturday peaks</strong> at 16,200 orders — 37% above Monday.<br>
+        📌 Friday evening (6–9 PM) alone accounts for 22% of weekly revenue.
+      </div>
+    </div>
+  </div>
+
+  <div class="row r2">
+    <!-- Hourly Heatmap -->
+    <div class="card" style="min-height:180px">
+      <div class="ct">Hourly Order Heatmap — May Average <span>Click any hour bar for detail</span></div>
+      <div id="heatmap" style="display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:10px"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px">
+        <span style="font-size:8px;color:var(--muted)">12 AM</span>
+        <span style="font-size:8px;color:var(--muted)">6 AM</span>
+        <span style="font-size:8px;color:var(--muted)">12 PM</span>
+        <span style="font-size:8px;color:var(--muted)">6 PM</span>
+        <span style="font-size:8px;color:var(--muted)">11 PM</span>
+      </div>
+      <div style="margin-top:8px;font-size:9px;color:var(--muted);line-height:1.6">
+        🔥 <strong style="color:var(--red)">Peak: 7–9 PM</strong> — 4,000 orders/hour (evening grocery rush)<br>
+        📈 <strong style="color:var(--blue)">Morning surge: 8–10 AM</strong> — 1,800 orders/hour (breakfast &amp; commute)
+      </div>
+    </div>
+
+    <!-- Cancellation Reasons -->
+    <div class="card" style="min-height:180px">
+      <div class="ct">Cancellation &amp; Return Reasons <span>8,500 cancellations in May · Click to explore</span></div>
+      <div class="cw" style="min-height:130px"><canvas id="c_cancel"></canvas></div>
+      <div style="margin-top:8px;font-size:9px;color:var(--muted);line-height:1.6">
+        📌 High delivery fee is #1 reason — reducing from ₹40 to ₹25 projected to recover <strong style="color:var(--green)">3,060 orders/month</strong>.<br>
+        📌 Wrong item errors cost ₹0.14M/month in refunds &amp; re-deliveries.
+      </div>
+    </div>
+  </div>
+
+  <div class="row r2">
+    <!-- Funnel MoM Comparison -->
+    <div class="card" style="min-height:200px">
+      <div class="ct">Funnel Conversion — MoM Comparison <span>Apr vs May 2026 (%)</span></div>
+      <div class="leg">
+        <span class="li"><span class="lsq" style="background:rgba(123,47,190,0.4)"></span>April</span>
+        <span class="li"><span class="lsq" style="background:var(--purple)"></span>May</span>
+      </div>
+      <div class="cw"><canvas id="c_funnel_mom"></canvas></div>
+      <div style="margin-top:6px;font-size:9px;color:var(--muted)">📌 Every funnel stage improved MoM. Biggest gain at <strong style="color:var(--green)">Checkout (+2.3pp)</strong> — delivery fee threshold change.</div>
+    </div>
+    <!-- Retention Week-over-Week -->
+    <div class="card" style="min-height:200px">
+      <div class="ct">Weekly Retention Trend <span>W1–W4 May 2026 (%)</span></div>
+      <div class="leg">
+        <span class="li"><span class="lsq" style="background:var(--purple-l)"></span>Week 1 Cohort</span>
+        <span class="li"><span class="lsq" style="background:var(--blue)"></span>Week 2 Cohort</span>
+        <span class="li"><span class="lsq" style="background:var(--green)"></span>Week 3 Cohort</span>
+      </div>
+      <div class="cw"><canvas id="c_ret_trend"></canvas></div>
+      <div style="margin-top:6px;font-size:9px;color:var(--muted)">📌 W3 cohort (Zepto Pass promo week) outperforms all others — confirms Pass as #1 retention lever.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 2 — City & Segments
+══════════════════════════════════════════ -->
+<div class="page fade-in" id="page2">
+
+  <div class="alert-banner alert-amber">
+    📍 <strong>7 cities active.</strong> Mumbai + Delhi = 30.6% of total revenue (₹2.80M). Pune fastest-growing at +18.2% MoM. Hyderabad conversion rate highest at 23.4%.
+  </div>
+
+  <div class="row r3c">
+    <!-- City Revenue Bars -->
+    <div class="card clickable" onclick="openModal('cities')">
+      <div class="ct">City Revenue — May 2026 <span>₹ in Millions · Click for detail</span></div>
+      <div id="city-bars" style="margin-top:4px"></div>
+      <div style="margin-top:10px;font-size:9px;color:var(--muted);line-height:1.7">
+        📌 Mumbai leads with ₹1.42M — dense residential zones drive 3.4 orders/user/month.<br>
+        📌 Pune shows strongest growth (+18.2%) — new dark store opened in Hinjewadi.
+      </div>
+    </div>
+
+    <!-- Customer Segments -->
+    <div class="card">
+      <div class="ct">Customer Segments — 1,00,000 Users</div>
+      <div class="sr clickable" onclick="openModal('vip')" style="cursor:pointer">
+        <div class="si" style="background:#1a0d2e">👑</div>
+        <div style="flex:1"><div class="sn">VIP Customers</div><div class="ss">5+ orders/month · avg ₹1,820/order</div></div>
+        <div style="text-align:right"><div class="sv">12,400</div><span class="chip chip-g">12.4%</span></div>
+      </div>
+      <hr class="dv">
+      <div class="sr clickable" onclick="openModal('loyal')" style="cursor:pointer">
+        <div class="si" style="background:#0d1a2e">🔁</div>
+        <div style="flex:1"><div class="sn">Loyal Customers</div><div class="ss">2–4 orders/month · avg ₹980/order</div></div>
+        <div style="text-align:right"><div class="sv">49,130</div><span class="chip chip-b">49.1%</span></div>
+      </div>
+      <hr class="dv">
+      <div class="sr clickable" onclick="openModal('newusers')" style="cursor:pointer">
+        <div class="si" style="background:#0d2e1a">🆕</div>
+        <div style="flex:1"><div class="sn">New Customers</div><div class="ss">1st order this month · avg ₹510/order</div></div>
+        <div style="text-align:right"><div class="sv">38,470</div><span class="chip chip-g">38.5%</span></div>
+      </div>
+      <div style="margin-top:12px;min-height:90px"><canvas id="c_seg"></canvas></div>
+    </div>
+
+    <!-- Ring Metrics -->
+    <div class="card">
+      <div class="ct">Key Metrics at a Glance</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:6px">
+        <div style="display:flex;flex-direction:column;align-items:center;cursor:pointer" onclick="openModal('margin')">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 72 72" width="72" height="72">
+              <circle cx="36" cy="36" r="28" fill="none" stroke="#1e1e38" stroke-width="8"/>
+              <circle id="ring1" cx="36" cy="36" r="28" fill="none" stroke="var(--green)" stroke-width="8" stroke-dasharray="0 176" stroke-linecap="round" style="transition:stroke-dasharray 1.2s ease"/>
+            </svg>
+            <div class="ring-val" style="color:var(--green)">20%</div>
+          </div>
+          <div class="ring-lbl">Profit Margin</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;cursor:pointer" onclick="openModal('fillrate')">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 72 72" width="72" height="72">
+              <circle cx="36" cy="36" r="28" fill="none" stroke="#1e1e38" stroke-width="8"/>
+              <circle id="ring2" cx="36" cy="36" r="28" fill="none" stroke="var(--amber)" stroke-width="8" stroke-dasharray="0 176" stroke-linecap="round" style="transition:stroke-dasharray 1.2s ease"/>
+            </svg>
+            <div class="ring-val" style="color:var(--amber)">68%</div>
+          </div>
+          <div class="ring-lbl">Fill Rate</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;cursor:pointer" onclick="openModal('retention')">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 72 72" width="72" height="72">
+              <circle cx="36" cy="36" r="28" fill="none" stroke="#1e1e38" stroke-width="8"/>
+              <circle id="ring3" cx="36" cy="36" r="28" fill="none" stroke="var(--purple-l)" stroke-width="8" stroke-dasharray="0 176" stroke-linecap="round" style="transition:stroke-dasharray 1.2s ease"/>
+            </svg>
+            <div class="ring-val" style="color:var(--purple-l)">62%</div>
+          </div>
+          <div class="ring-lbl">Retention</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;cursor:pointer" onclick="openModal('conversion')">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 72 72" width="72" height="72">
+              <circle cx="36" cy="36" r="28" fill="none" stroke="#1e1e38" stroke-width="8"/>
+              <circle id="ring4" cx="36" cy="36" r="28" fill="none" stroke="var(--blue)" stroke-width="8" stroke-dasharray="0 176" stroke-linecap="round" style="transition:stroke-dasharray 1.2s ease"/>
+            </svg>
+            <div class="ring-val" style="color:var(--blue)">21%</div>
+          </div>
+          <div class="ring-lbl">Conversion</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row r2">
+    <div class="card" style="min-height:210px">
+      <div class="ct">City Revenue Trend <span>Jan, Mar, May 2026 (₹M)</span></div>
+      <div class="cw"><canvas id="c_city"></canvas></div>
+    </div>
+    <div class="card" style="min-height:210px">
+      <div class="ct">Top Pincodes by Orders <span>Click for area detail</span></div>
+      <div class="modal-list" id="pincode-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 3 — Products & Payments
+══════════════════════════════════════════ -->
+<div class="page fade-in" id="page3">
+
+  <div class="alert-banner alert-green">
+    🛒 <strong>Top 10 products contribute ₹2.79M (30.5% of total revenue).</strong> UPI leads payments at 38%. Delivery on-time rate: 87.3%. Avg delivery time: 8.4 min.
+  </div>
+
+  <div class="row r3c">
+    <!-- Top Products -->
+    <div class="card">
+      <div class="ct">Top 10 Products by Revenue <span>May 2026 · Click product for detail</span></div>
+      <div class="modal-list" id="product-list"></div>
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="card clickable" onclick="openModal('payments')">
+      <div class="ct">Payment Methods <span>1,00,000 transactions · Click to drill down</span></div>
+      <div class="leg">
+        <span class="li"><span class="lsq" style="background:var(--purple)"></span>UPI 38%</span>
+        <span class="li"><span class="lsq" style="background:var(--purple-l)"></span>Credit 28%</span>
+        <span class="li"><span class="lsq" style="background:var(--indigo)"></span>Debit 21%</span>
+        <span class="li"><span class="lsq" style="background:#3C3489"></span>COD 13%</span>
+      </div>
+      <div class="cw" style="min-height:160px"><canvas id="c4"></canvas></div>
+      <div style="margin-top:10px">
+        <div class="pay-row"><div class="pay-lbl">UPI</div><div class="pay-track"><div class="pay-fill" style="width:100%;background:var(--purple)"></div></div><div class="pay-val">38,000 txns</div></div>
+        <div class="pay-row"><div class="pay-lbl">Credit Card</div><div class="pay-track"><div class="pay-fill" style="width:74%;background:var(--purple-l)"></div></div><div class="pay-val">28,000 txns</div></div>
+        <div class="pay-row"><div class="pay-lbl">Debit Card</div><div class="pay-track"><div class="pay-fill" style="width:55%;background:var(--indigo)"></div></div><div class="pay-val">21,000 txns</div></div>
+        <div class="pay-row" style="margin-bottom:0"><div class="pay-lbl">Cash (COD)</div><div class="pay-track"><div class="pay-fill" style="width:34%;background:#3C3489"></div></div><div class="pay-val">13,000 txns</div></div>
+      </div>
+    </div>
+
+    <!-- Delivery Performance -->
+    <div class="card">
+      <div class="ct">Delivery Performance — May 2026</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div class="del-stat"><div class="del-stat-v" style="color:var(--green)">87.3%</div><div class="del-stat-l">On-Time Rate</div></div>
+        <div class="del-stat"><div class="del-stat-v" style="color:var(--blue)">8.4 min</div><div class="del-stat-l">Avg Delivery Time</div></div>
+        <div class="del-stat"><div class="del-stat-v" style="color:var(--purple-l)">34,000</div><div class="del-stat-l">Express Orders</div></div>
+        <div class="del-stat"><div class="del-stat-v" style="color:var(--red)">0.8%</div><div class="del-stat-l">Damage Rate</div></div>
+      </div>
+      <div class="ct">Delivery Time Distribution</div>
+      <div class="cw" style="min-height:110px"><canvas id="c_del"></canvas></div>
+    </div>
+  </div>
+
+  <div class="row r2">
+    <div class="card" style="min-height:190px">
+      <div class="ct">Category Revenue Breakdown <span>Weekly stacked (₹M)</span></div>
+      <div class="cw"><canvas id="c_cat"></canvas></div>
+    </div>
+    <div class="card" style="min-height:190px">
+      <div class="ct">Discount vs Margin Impact <span>Volume (bars) vs Margin % (line)</span></div>
+      <div class="cw"><canvas id="c_disc"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalBg(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const days = Array.from({length:31},(_,i)=>i+1);
+
+// Revenue in millions (daily)
+const rev = [0.285,0.310,0.295,0.320,0.275,0.330,0.298,0.315,0.305,0.340,0.288,0.322,0.310,0.295,0.335,0.318,0.302,0.328,0.292,0.345,0.308,0.315,0.298,0.332,0.289,0.325,0.312,0.305,0.340,0.295,0.318];
+const pft  = rev.map(v=>+(v*0.201).toFixed(3));
+const ord  = [3100,3300,3050,3400,2900,3500,3100,3300,3200,3550,3000,3380,3250,3050,3480,3350,3150,3420,3000,3600,3250,3350,3100,3470,3000,3380,3280,3180,3550,3080,3350];
+
+const cities = [
+  {name:'Mumbai',   val:1.42, color:'#7B2FBE'},
+  {name:'Delhi',    val:1.38, color:'#7B2FBE'},
+  {name:'Bangalore',val:1.34, color:'#6366f1'},
+  {name:'Hyderabad',val:1.29, color:'#6366f1'},
+  {name:'Chennai',  val:1.26, color:'#534AB7'},
+  {name:'Kolkata',  val:1.23, color:'#534AB7'},
+  {name:'Pune',     val:1.20, color:'#3C3489'}
+];
+
+const cohortData = [
+  {week:'May W1', vals:[100,71,58,45,37]},
+  {week:'May W2', vals:[100,68,54,41,null]},
+  {week:'May W3', vals:[100,74,61,null,null]},
+  {week:'May W4', vals:[100,69,null,null,null]}
+];
+
+// Hourly order data (24 hours, avg orders/hour in May 2026)
+const hourData = [120,80,55,40,35,90,320,1100,1800,1750,1500,1300,1450,1200,1100,1050,1300,1800,3200,4000,3800,3200,2100,900];
+
+// Top pincodes data
+const pincodes = [
+  {area:'Andheri West, Mumbai',    code:'400058', orders:8420, delta:'+12.1%', color:'#7B2FBE'},
+  {area:'Connaught Place, Delhi',  code:'110001', orders:7980, delta:'+9.4%',  color:'#a855f7'},
+  {area:'Koramangala, Bangalore',  code:'560034', orders:7640, delta:'+14.8%', color:'#6366f1'},
+  {area:'Hitech City, Hyderabad',  code:'500081', orders:7210, delta:'+11.3%', color:'#378ADD'},
+  {area:'Adyar, Chennai',          code:'600020', orders:6890, delta:'+8.7%',  color:'#2ecc71'},
+  {area:'Park Street, Kolkata',    code:'700016', orders:6540, delta:'+6.2%',  color:'#f59e0b'}
+];
+
+const products = [
+  {name:'Amul Full Cream Milk 1L',  cat:'Dairy',     rev:'₹0.48M', revN:0.48, units:124000, delta:'+8.2%',  color:'#7B2FBE'},
+  {name:"Lay's Classic Salted 26g", cat:'Snacks',    rev:'₹0.39M', revN:0.39, units:195000, delta:'+15.1%', color:'#a855f7'},
+  {name:'Aashirvaad Atta 5kg',      cat:'Grocery',   rev:'₹0.36M', revN:0.36, units:52000,  delta:'+6.4%',  color:'#6366f1'},
+  {name:'Tropicana Orange 1L',      cat:'Beverages', rev:'₹0.32M', revN:0.32, units:89000,   delta:'+11.3%', color:'#378ADD'},
+  {name:'Colgate Total 150g',       cat:'Personal',  rev:'₹0.28M', revN:0.28, units:73000,   delta:'+4.7%',  color:'#2ecc71'},
+  {name:'Banana (1 dozen)',         cat:'Fruits',    rev:'₹0.24M', revN:0.24, units:142000,  delta:'+19.8%', color:'#f59e0b'},
+  {name:'Maggi Noodles 4pk',        cat:'Snacks',    rev:'₹0.21M', revN:0.21, units:98000,   delta:'+7.3%',  color:'#e74c3c'},
+  {name:'Tomatoes 1kg',             cat:'Vegetables',rev:'₹0.19M', revN:0.19, units:185000,  delta:'+22.1%', color:'#d4537e'},
+  {name:'Surf Excel 1kg',           cat:'Household', rev:'₹0.17M', revN:0.17, units:39000,   delta:'+3.6%',  color:'#EF9F27'},
+  {name:'Bournvita 750g',           cat:'Beverages', rev:'₹0.15M', revN:0.15, units:21000,   delta:'+9.0%',  color:'#534AB7'}
+];
+
+/* ═══════════════════════════════════════════
+   MODAL DATA
+═══════════════════════════════════════════ */
+const modalData = {
+  orders:{
+    title:'Total Orders — May 2026',
+    sub:'1,00,000 orders placed — highest month on record',
+    stats:[{v:'1,00,000',l:'Total Orders',c:'#7B2FBE'},{v:'+12.4%',l:'vs April',c:'#2ecc71'},{v:'3,226',l:'Daily Average',c:'#378ADD'}],
+    insight:'Weekends generate 37% more orders than weekdays. W3 peak hit 3,600 orders on 20 May (Friday). Grocery + Snacks drove 40% of all orders.',
+    list:[{n:'W1  1–7 May',v:'21,800',pct:22},{n:'W2  8–14 May',v:'24,200',pct:24},{n:'W3  15–21 May',v:'28,900',pct:29},{n:'W4  22–31 May',v:'25,100',pct:25}]
+  },
+  revenue:{
+    title:'Gross Revenue — May 2026',
+    sub:'₹9.15M total across all 7 cities and 6 categories',
+    stats:[{v:'₹9.15M',l:'Gross Revenue',c:'#7B2FBE'},{v:'+9.8%',l:'vs April (₹8.33M)',c:'#2ecc71'},{v:'₹0.295M',l:'Daily Average',c:'#378ADD'}],
+    insight:'Revenue peaked at ₹0.345M on 20 May. Friday evenings average 28% higher revenue than Monday mornings. Grocery alone generates ₹2.01M — the highest category.',
+    list:[{n:'Grocery',v:'₹2.01M',pct:100},{n:'Snacks',v:'₹1.65M',pct:82},{n:'Fruits',v:'₹1.56M',pct:78},{n:'Household',v:'₹1.46M',pct:73},{n:'Dairy',v:'₹1.28M',pct:64},{n:'Personal',v:'₹1.19M',pct:59}]
+  },
+  profit:{
+    title:'Net Profit — May 2026',
+    sub:'₹1.84M at 20.1% margin — above 18% industry benchmark',
+    stats:[{v:'₹1.84M',l:'Net Profit',c:'#2ecc71'},{v:'20.1%',l:'Net Margin',c:'#7B2FBE'},{v:'+7.2%',l:'vs April',c:'#2ecc71'}],
+    insight:'Bulk procurement discounts reduced COGS by 3.2%, offsetting a 1.1% rise in last-mile delivery costs. Grocery & Snacks contribute 58% of total profit despite being 40% of revenue, driven by lower fulfilment cost per item.',
+    list:[{n:'Grocery Profit',v:'₹0.48M',pct:100},{n:'Snacks Profit',v:'₹0.39M',pct:81},{n:'Fruits Profit',v:'₹0.28M',pct:58},{n:'Dairy Profit',v:'₹0.26M',pct:54},{n:'Household',v:'₹0.22M',pct:46},{n:'Personal',v:'₹0.21M',pct:44}]
+  },
+  aov:{
+    title:'Average Order Value — May 2026',
+    sub:'₹915 — slight dip from April (₹935) due to new user influx',
+    stats:[{v:'₹915',l:'May AOV',c:'#f59e0b'},{v:'₹935',l:'April AOV',c:'#6b6b90'},{v:'-2.1%',l:'MoM Change',c:'#e74c3c'}],
+    insight:'AOV dip is driven by 18.3% new user growth — first-time buyers average ₹510/order vs ₹1,820 for VIPs. Introduce min-order incentives above ₹999 to lift AOV. EMI adoption by VIPs pushes their effective AOV to ₹2,400.',
+    list:[{n:'VIP Customers',v:'₹1,820',pct:100},{n:'Loyal Customers',v:'₹980',pct:54},{n:'New Customers',v:'₹510',pct:28}]
+  },
+  newusers:{
+    title:'New Users — May 2026',
+    sub:'38,470 first-time buyers acquired — best month in FY26',
+    stats:[{v:'38,470',l:'New Users',c:'#e8d44d'},{v:'+18.3%',l:'vs April',c:'#2ecc71'},{v:'₹284',l:'Avg CAC',c:'#378ADD'}],
+    insight:'Referral program is most efficient channel at ₹120 CAC vs ₹410 for paid ads. Instagram reels drove 28% of new sign-ups. 43% of new users placed a second order within 7 days — indicating strong onboarding experience.',
+    list:[{n:'Referral Program',v:'14,619',pct:100},{n:'Instagram / Reels',v:'10,772',pct:74},{n:'Google Ads',v:'8,463',pct:58},{n:'Organic / Word of mouth',v:'4,616',pct:32}]
+  },
+  returning:{
+    title:'Returning Users — May 2026',
+    sub:'61,530 users placed repeat orders — 61.5% retention',
+    stats:[{v:'61,530',l:'Returning Users',c:'#d4537e'},{v:'61.5%',l:'Retention Rate',c:'#7B2FBE'},{v:'3.2×',l:'Avg Orders/User',c:'#2ecc71'}],
+    insight:'Returning users contribute 82% of total revenue despite being 61.5% of user base — each returning user is worth 5.8× a new user in LTV. Zepto Pass subscribers retain at 82% vs 48% for non-subscribers.',
+    list:[{n:'Zepto Pass subscribers',v:'18,900',pct:100},{n:'Discount re-engagement',v:'15,400',pct:81},{n:'Push notification driven',v:'13,400',pct:71},{n:'Email campaign driven',v:'13,830',pct:73}]
+  },
+  cart:{
+    title:'Cart Activity — May 2026',
+    sub:'1,46,200 carts opened · 68.4% converted to orders',
+    stats:[{v:'1,46,200',l:'Carts Opened',c:'#EF9F27'},{v:'68.4%',l:'Fill Rate',c:'#2ecc71'},{v:'2.8',l:'Avg Items/Cart',c:'#378ADD'}],
+    insight:'Evening (7–9 PM) sees 40% more cart additions than morning. Tuesday has lowest fill rate (61%) — a targeted Tuesday discount could recover ~3,000 orders. Grocery + Snacks combos dominate abandoned carts.',
+    list:[{n:'Grocery items added',v:'81,872',pct:100},{n:'Snack items added',v:'68,614',pct:84},{n:'Fruit & Veg items',v:'51,170',pct:63},{n:'Household items',v:'38,573',pct:47}]
+  },
+  abandoned:{
+    title:'Cart Abandonment — May 2026',
+    sub:'46,200 carts abandoned — ₹0.42M potential revenue lost',
+    stats:[{v:'46,200',l:'Carts Abandoned',c:'#e74c3c'},{v:'31.6%',l:'Abandon Rate',c:'#e74c3c'},{v:'₹0.42M',l:'Lost Revenue',c:'#f59e0b'}],
+    insight:'Recovery email sent to 32,000 users achieves 18% conversion (5,760 recovered orders). Push notification adds 12% more. Reducing delivery fee to ₹25 projected to recover the top abandonment reason alone.',
+    list:[{n:'High delivery fee (>₹40)',v:'18,480',pct:100},{n:'Price too high / cheaper elsewhere',v:'13,398',pct:73},{n:'Changed mind / browsing only',v:'8,778',pct:48},{n:'Payment failure / timeout',v:'5,544',pct:30}]
+  },
+  categories:{
+    title:'Sales by Category — May 2026',
+    sub:'₹9.15M across 6 product categories',
+    stats:[{v:'₹2.01M',l:'Top: Grocery',c:'#7B2FBE'},{v:'22%',l:'Grocery share',c:'#7B2FBE'},{v:'+19.8%',l:'Fruits growth',c:'#2ecc71'}],
+    insight:'Grocery growth slowed to +4.2% as market matures, but Fruits surged +19.8% YoY driven by seasonal mango demand in May. Personal Care is lagging at +2.1% — consider bundling with Dairy for cart value uplift.',
+    list:[{n:'Grocery',v:'₹2.01M',pct:100},{n:'Snacks',v:'₹1.65M',pct:82},{n:'Fruits',v:'₹1.56M',pct:78},{n:'Household',v:'₹1.46M',pct:73},{n:'Dairy',v:'₹1.28M',pct:64},{n:'Personal Care',v:'₹1.19M',pct:59}]
+  },
+  cities:{
+    title:'City Performance — May 2026',
+    sub:'₹9.15M revenue across 7 metro cities',
+    stats:[{v:'₹1.42M',l:'Top: Mumbai',c:'#7B2FBE'},{v:'7 Cities',l:'Active',c:'#6366f1'},{v:'+18.2%',l:'Pune Growth',c:'#2ecc71'}],
+    insight:'Mumbai + Delhi = 30.6% of total revenue. Hyderabad leads in conversion rate (23.4%) due to younger demographics. Pune\u2019s new Hinjewadi dark store launched 3 May is already generating \u20b90.12M/month.',
+    list:[{n:'Mumbai',v:'₹1.42M',pct:100},{n:'Delhi',v:'₹1.38M',pct:97},{n:'Bangalore',v:'₹1.34M',pct:94},{n:'Hyderabad',v:'₹1.29M',pct:91},{n:'Chennai',v:'₹1.26M',pct:89},{n:'Kolkata',v:'₹1.23M',pct:87},{n:'Pune',v:'₹1.20M',pct:85}]
+  },
+  payments:{
+    title:'Payment Methods — May 2026',
+    sub:'1,00,000 transactions — 87% digital, 13% cash',
+    stats:[{v:'38%',l:'UPI Dominates',c:'#7B2FBE'},{v:'87%',l:'Digital Payments',c:'#2ecc71'},{v:'13%',l:'COD Shrinking',c:'#e74c3c'}],
+    insight:'UPI adoption up +8pp YoY. COD declining as trust grows — still dominant in Tier-2 zones. Credit card EMI used by 62% of VIP customers for orders above ₹2,000. Failed payment rate: 1.2% (target: <1%).',
+    list:[{n:'UPI (GPay, PhonePe, Paytm)',v:'38,000 txns',pct:100},{n:'Credit Card (incl. EMI)',v:'28,000 txns',pct:74},{n:'Debit Card',v:'21,000 txns',pct:55},{n:'Cash on Delivery',v:'13,000 txns',pct:34}]
+  },
+  margin:{
+    title:'Profit Margin Analysis — May 2026',
+    sub:'20.1% net margin — Zepto benchmark 15–22%',
+    stats:[{v:'20.1%',l:'Net Margin',c:'#2ecc71'},{v:'₹1.84M',l:'Net Profit',c:'#7B2FBE'},{v:'+0.9pp',l:'vs April',c:'#2ecc71'}],
+    insight:'Margin improved 0.9pp vs April. Bulk procurement discounts cut COGS 3.2%. Grocery (23.8%) and Snacks (23.6%) lead margins. Household is weakest at 15.1% — renegotiate supplier terms or reduce SKU count.',
+    list:[{n:'Grocery margin',v:'23.8%',pct:100},{n:'Snacks margin',v:'23.6%',pct:99},{n:'Dairy margin',v:'20.3%',pct:85},{n:'Fruits margin',v:'17.9%',pct:75},{n:'Personal Care',v:'17.6%',pct:74},{n:'Household',v:'15.1%',pct:63}]
+  },
+  fillrate:{
+    title:'Cart Fill Rate — 68.4%',
+    sub:'1,46,200 carts opened · 1,00,000 orders completed',
+    stats:[{v:'68.4%',l:'Fill Rate',c:'#f59e0b'},{v:'46,200',l:'Abandoned',c:'#e74c3c'},{v:'+14%',l:'Push notification lift',c:'#2ecc71'}],
+    insight:'Fill rate peaks at 78% on Sunday. Tuesday worst at 61% — Tuesday personalised discount pilot (1–7 June) is live. Reminder notifications sent 30 min after cart abandonment improve conversion by 14%.',
+    list:[{n:'Sunday',v:'78%',pct:100},{n:'Saturday',v:'76%',pct:97},{n:'Friday',v:'72%',pct:92},{n:'Thursday',v:'69%',pct:88},{n:'Wednesday',v:'65%',pct:83},{n:'Monday',v:'64%',pct:82},{n:'Tuesday (worst)',v:'61%',pct:78}]
+  },
+  retention:{
+    title:'User Retention — 61.5%',
+    sub:'61,530 of 1,00,000 users came back in May',
+    stats:[{v:'61.5%',l:'Retention Rate',c:'#a855f7'},{v:'61,530',l:'Returning Users',c:'#7B2FBE'},{v:'3.2×',l:'Avg Orders/User',c:'#2ecc71'}],
+    insight:'Retention is 12pp above quick-commerce industry average (49.5%). Zepto Pass subscribers retain at 82% vs 48% for non-subscribers — Pass is the most powerful retention lever. Users reordering within 3 days retain at 89%.',
+    list:[{n:'Zepto Pass users',v:'82%',pct:100},{n:'Discount-driven',v:'68%',pct:83},{n:'Organic returners',v:'55%',pct:67},{n:'Non-subscribers',v:'48%',pct:59}]
+  },
+  conversion:{
+    title:'Conversion Rate — 20.7%',
+    sub:'1,00,000 orders from 4,82,000 app visits',
+    stats:[{v:'20.7%',l:'Conversion Rate',c:'#378ADD'},{v:'4,82,000',l:'App Visits',c:'#6b6b90'},{v:'+1.8pp',l:'vs April (18.9%)',c:'#2ecc71'}],
+    insight:'Search-to-purchase is the highest converting path at 34%. Homepage browse converts at only 24% — A/B test shows personalised homepage boosts this to 31%. Push notification-driven sessions convert best (21%).',
+    list:[{n:'Search → Direct buy',v:'34%',pct:100},{n:'Homepage → Buy',v:'24%',pct:71},{n:'Push Notification → Buy',v:'21%',pct:62},{n:'Category Browse → Buy',v:'16%',pct:47},{n:'Recommendation → Buy',v:'12%',pct:35}]
+  },
+  vip:{
+    title:'VIP Customers — May 2026',
+    sub:'12,400 users · 5+ orders/month · top revenue drivers',
+    stats:[{v:'12,400',l:'VIP Users',c:'#f59e0b'},{v:'₹1,820',l:'Avg Order Value',c:'#7B2FBE'},{v:'₹2.26M',l:'Revenue from VIPs',c:'#2ecc71'}],
+    insight:'VIP customers generate ₹2.26M (24.7% of total revenue) despite being only 12.4% of users — LTV is 18× that of new users. 94% are Zepto Pass subscribers. Average tenure: 11.2 months. Churn rate: 3.2%.',
+    list:[{n:'Revenue contribution',v:'₹2.26M',pct:100},{n:'Zepto Pass adoption',v:'94%',pct:100},{n:'Avg orders/month',v:'7.2',pct:72},{n:'Churn rate',v:'3.2%',pct:32}]
+  },
+  loyal:{
+    title:'Loyal Customers — May 2026',
+    sub:'49,130 users · 2–4 orders/month · backbone of revenue',
+    stats:[{v:'49,130',l:'Loyal Users',c:'#378ADD'},{v:'₹980',l:'Avg Order Value',c:'#7B2FBE'},{v:'₹4.81M',l:'Revenue',c:'#2ecc71'}],
+    insight:'Loyal customers generate ₹4.81M (52.6% of total revenue) — the largest revenue segment. Converting 10% to VIP status would add ₹0.43M incremental revenue. Average tenure: 5.8 months.',
+    list:[{n:'Revenue contribution',v:'₹4.81M',pct:100},{n:'Zepto Pass adoption',v:'58%',pct:58},{n:'Avg orders/month',v:'2.9',pct:40},{n:'Upgrade potential (→VIP)',v:'4,913 users',pct:10}]
+  }
+};
+
+/* ═══════════════════════════════════════════
+   CHART CONFIG
+═══════════════════════════════════════════ */
+const co = {
+  responsive:true,
+  maintainAspectRatio:false,
+  plugins:{
+    legend:{display:false},
+    tooltip:{
+      backgroundColor:'#1a1a30',
+      borderColor:'#7B2FBE',
+      borderWidth:1,
+      titleColor:'#a855f7',
+      bodyColor:'#c0c0dc',
+      padding:10,
+      callbacks:{
+        label:ctx=>ctx.dataset.label ? `${ctx.dataset.label}: ${ctx.raw}` : `${ctx.raw}`
+      }
+    }
+  }
+};
+
+/* ═══════════════════════════════════════════
+   BUILD CHARTS
+═══════════════════════════════════════════ */
+
+// C1 — Daily Revenue & Profit
+new Chart(document.getElementById('c1'),{
+  type:'line',
+  data:{
+    labels:days,
+    datasets:[
+      {label:'Revenue (₹M)',data:rev,borderColor:'#7B2FBE',backgroundColor:'rgba(123,47,190,0.12)',fill:true,tension:0.4,pointRadius:0,borderWidth:2},
+      {label:'Profit (₹M)', data:pft,borderColor:'#2ecc71', backgroundColor:'rgba(46,204,113,0.07)',fill:true,tension:0.4,pointRadius:0,borderWidth:2,borderDash:[4,4]},
+      {label:'Orders (k)',   data:ord.map(v=>+(v/1000).toFixed(2)),borderColor:'#f59e0b',backgroundColor:'transparent',tension:0.4,pointRadius:0,borderWidth:1.5,borderDash:[2,3],yAxisID:'y2'}
+    ]
+  },
+  options:{
+    ...co,
+    onClick:(e,els)=>{if(els.length)openDayModal(els[0].index)},
+    scales:{
+      x:{ticks:{color:'#6b6b90',font:{size:7},callback:(v,i)=>i%5===0?days[i]:''},grid:{color:'rgba(255,255,255,0.04)'}},
+      y:{ticks:{color:'#6b6b90',font:{size:7},callback:v=>'₹'+v.toFixed(2)+'M'},grid:{color:'rgba(255,255,255,0.04)'}},
+      y2:{display:false}
+    }
+  }
+});
+
+// C3 — Revenue vs Target (₹M)
+new Chart(document.getElementById('c3'),{
+  type:'bar',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May'],
+    datasets:[
+      {type:'bar', data:[7.2,7.8,8.0,8.33,9.15],backgroundColor:['#3C3489','#4e2075','#6366f1','#7B2FBE','#a855f7'],borderRadius:5,label:'Actual (₹M)'},
+      {type:'line',data:[7.5,8.0,8.2,8.5,9.0], borderColor:'#6b6b90',borderDash:[5,4],pointRadius:4,pointBackgroundColor:'#6b6b90',fill:false,borderWidth:1.5,label:'Target (₹M)'}
+    ]
+  },
+  options:{
+    ...co,
+    plugins:{...co.plugins,legend:{display:false}},
+    scales:{
+      x:{ticks:{color:'#6b6b90',font:{size:9}},grid:{display:false}},
+      y:{ticks:{color:'#6b6b90',font:{size:7},callback:v=>'₹'+v+'M'},grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// C2 — Category donut
+new Chart(document.getElementById('c2'),{
+  type:'doughnut',
+  data:{
+    labels:['Grocery','Snacks','Fruits','Household','Dairy','Personal'],
+    datasets:[{data:[22,18,17,16,14,13],backgroundColor:['#7B2FBE','#2ecc71','#378ADD','#f59e0b','#e74c3c','#d4537e'],borderWidth:2,borderColor:'#161628'}]
+  },
+  options:{...co,cutout:'62%',onClick:()=>openModal('categories')}
+});
+
+// C4 — Payment pie
+new Chart(document.getElementById('c4'),{
+  type:'pie',
+  data:{
+    labels:['UPI','Credit Card','Debit Card','Cash on Delivery'],
+    datasets:[{data:[38,28,21,13],backgroundColor:['#7B2FBE','#a855f7','#6366f1','#3C3489'],borderWidth:2,borderColor:'#161628'}]
+  },
+  options:{...co,plugins:{...co.plugins,legend:{display:true,position:'bottom',labels:{color:'#9b9bc0',font:{size:9},boxWidth:10,padding:6}}},onClick:()=>openModal('payments')}
+});
+
+// C_DOW — Day of week
+new Chart(document.getElementById('c_dow'),{
+  type:'bar',
+  data:{
+    labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets:[{
+      data:[11800,10500,11200,12100,14800,16200,13400],
+      backgroundColor:['#534AB7','#534AB7','#6366f1','#6366f1','#7B2FBE','#a855f7','#7B2FBE'],
+      borderRadius:4,
+      label:'Orders'
+    }]
+  },
+  options:{
+    ...co,
+    scales:{
+      x:{ticks:{color:'#6b6b90',font:{size:9}},grid:{display:false}},
+      y:{ticks:{color:'#6b6b90',font:{size:7},callback:v=>v.toLocaleString('en-IN')},grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// C_CANCEL — Cancellation donut
+new Chart(document.getElementById('c_cancel'),{
+  type:'doughnut',
+  data:{
+    labels:['High delivery fee','Changed mind','Wrong item delivered','Payment failure','Out of stock'],
+    datasets:[{data:[36,25,18,12,9],backgroundColor:['#e74c3c','#f59e0b','#d4537e','#378ADD','#7B2FBE'],borderWidth:2,borderColor:'#161628'}]
+  },
+  options:{
+    ...co,
+    cutout:'55%',
+    plugins:{
+      ...co.plugins,
+      legend:{display:true,position:'right',labels:{color:'#9b9bc0',font:{size:8},boxWidth:8,padding:4}}
+    }
+  }
+});
+
+// C_FUNNEL_MOM — Funnel MoM comparison
+new Chart(document.getElementById('c_funnel_mom'),{
+  type:'bar',
+  data:{
+    labels:['Product Views','Added to Cart','Checkout','Payment Init','Completed'],
+    datasets:[
+      {label:'April',data:[85,27.1,21.3,21.6,18.9],backgroundColor:'rgba(123,47,190,0.35)',borderRadius:3},
+      {label:'May',  data:[88,30.3,23.6,22.5,20.7],backgroundColor:'#7B2FBE',borderRadius:3}
+    ]
+  },
+  options:{
+    ...co,
+    plugins:{...co.plugins,legend:{display:true,position:'top',labels:{color:'#9b9bc0',font:{size:9},boxWidth:8,padding:8}}},
+    scales:{
+      x:{ticks:{color:'#6b6b90',font:{size:8}},grid:{display:false}},
+      y:{ticks:{color:'#6b6b90',font:{size:7},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// C_RET_TREND — Weekly retention trend
+new Chart(document.getElementById('c_ret_trend'),{
+  type:'line',
+  data:{
+    labels:['Week 1','Week 2','Week 3','Week 4','Week 5'],
+    datasets:[
+      {label:'May W1 Cohort',data:[100,71,58,45,37],borderColor:'#a855f7',backgroundColor:'rgba(168,85,247,0.1)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'#a855f7'},
+      {label:'May W2 Cohort',data:[100,68,54,41,null],borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.1)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'#378ADD'},
+      {label:'May W3 Cohort',data:[100,74,61,null,null],borderColor:'#2ecc71',backgroundColor:'rgba(46,204,113,0.1)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'#2ecc71'}
+    ]
+  },
+  options:{
+    ...co,
+    plugins:{...co.plugins,legend:{display:true,position:'top',labels:{color:'#9b9bc0',font:{size:9},boxWidth:8,padding:8}},tooltip:{...co.plugins.tooltip,callbacks:{label:ctx=>ctx.raw!=null?`${ctx.dataset.label}: ${ctx.raw}%`:'N/A'}}},
+    scales:{
+      x:{ticks:{color:'#6b6b90',font:{size:8}},grid:{display:false}},
+      y:{min:0,max:100,ticks:{color:'#6b6b90',font:{size:7},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+
+new Chart(document.getElementById('c_seg'),{
+  type:'doughnut',
+  data:{
+    labels:['VIP (12,400)','Loyal (49,130)','New (38,470)'],
+    datasets:[{data:[12400,49130,38470],backgroundColor:['#f59e0b','#378ADD','#2ecc71'],borderWidth:2,borderColor:'#161628'}]
+  },
+  options:{
+    ...co,
+    cutout:'60%',
+    plugins:{
+      ...co.plugins,
+      legend:{display:true,position:'right',labels:{color:'#9b9bc0',font:{size:8},boxWidth:8,padding:4}}
+    }
+  }
+});
+
+// C_CITY — City trend bar
+new Chart(document.getElementById('c_city'),{
+  type:'bar',
+  data:{
+    labels:cities.map(c=>c.name),
+    datasets:[
+      {label:'Jan 2026',data:[1.12,1.08,1.04,0.98,0.95,0.91,0.88],backgroundColor:'rgba(123,47,190,0.25)',borderRadius:2},
+      {label:'Mar 2026',data:[1.24,1.20,1.16,1.10,1.06,1.02,1.00],backgroundColor:'rgba(123,47,190,0.5)',borderRadius:2},
+      {label:'May 2026',data:[1.42,1.38,1.34,1.29,1.26,1.23,1.20],backgroundColor:'#7B2FBE',borderRadius:2}
+    ]
+  },
+  options:{
+    ...co,
+    plugins:{
+      ...co.plugins,
+      legend:{display:true,position:'top',labels:{color:'#9b9bc0',font:{size:9},boxWidth:8,padding:8}}
+    },
+    scales:{
+      x:{ticks:{color:'#6b6b90',font:{size:8}},grid:{display:false}},
+      y:{ticks:{color:'#6b6b90',font:{size:7},callback:v=>'₹'+v+'M'},grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// C_DEL — Delivery time distribution
+new Chart(document.getElementById('c_del'),{
+  type:'bar',
+  data:{
+    labels:['< 5 min','5–8 min','8–10 min','10–15 min','> 15 min'],
+    datasets:[{
+      data:[12,34,41,10,3],
+      backgroundColor:['#2ecc71','#7B2FBE','#6366f1','#f59e0b','#e74c3c'],
+      borderRadius:4,
+      label:'% of deliveries'
+    }]
+  },
+  options:{
+    ...co,
+    scales:{
+      x:{ticks:{color:'#6b6b90',font:{size:8}},grid:{display:false}},
+      y:{ticks:{color:'#6b6b90',font:{size:7},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// C_CAT — Category stacked weekly (₹M)
+new Chart(document.getElementById('c_cat'),{
+  type:'bar',
+  data:{
+    labels:['Week 1','Week 2','Week 3','Week 4'],
+    datasets:[
+      {label:'Grocery',   data:[0.48,0.51,0.53,0.49],backgroundColor:'#7B2FBE',borderRadius:2},
+      {label:'Snacks',    data:[0.39,0.42,0.45,0.39],backgroundColor:'#2ecc71',borderRadius:2},
+      {label:'Fruits',    data:[0.36,0.39,0.42,0.39],backgroundColor:'#378ADD',borderRadius:2},
+      {label:'Household', data:[0.34,0.37,0.39,0.36],backgroundColor:'#f59e0b',borderRadius:2},
+      {label:'Dairy',     data:[0.30,0.32,0.34,0.32],backgroundColor:'#e74c3c',borderRadius:2}
+    ]
+  },
+  options:{
+    ...co,
+    plugins:{
+      ...co.plugins,
+      legend:{display:true,position:'right',labels:{color:'#9b9bc0',font:{size:9},boxWidth:8,padding:6}}
+    },
+    scales:{
+      x:{stacked:true,ticks:{color:'#6b6b90',font:{size:9}},grid:{display:false}},
+      y:{stacked:true,ticks:{color:'#6b6b90',font:{size:7},callback:v=>'₹'+v+'M'},grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// C_DISC — Discount vs Margin
+new Chart(document.getElementById('c_disc'),{
+  type:'bar',
+  data:{
+    labels:['No disc','5%','10%','15%','20%','25%+'],
+    datasets:[
+      {type:'bar', label:'Orders',   data:[21000,28000,34000,42000,48000,32000],backgroundColor:'rgba(123,47,190,0.55)',borderRadius:3,yAxisID:'y'},
+      {type:'line',label:'Margin %', data:[24,22,19,16,12,8],borderColor:'#e74c3c',backgroundColor:'rgba(231,76,60,0.08)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#e74c3c',yAxisID:'y2'}
+    ]
+  },
+  options:{
+    ...co,
+    plugins:{
+      ...co.plugins,
+      legend:{display:true,position:'top',labels:{color:'#9b9bc0',font:{size:9},boxWidth:8,padding:8}}
+    },
+    scales:{
+      x:{ticks:{color:'#6b6b90',font:{size:9}},grid:{display:false}},
+      y:{ticks:{color:'#6b6b90',font:{size:7},callback:v=>v.toLocaleString('en-IN')},grid:{color:'rgba(255,255,255,0.04)'}},
+      y2:{display:true,position:'right',ticks:{color:'#e74c3c',font:{size:7},callback:v=>v+'%'},grid:{display:false}}
+    }
+  }
+});
+
+/* ═══════════════════════════════════════════
+   TREND MINI-BARS
+═══════════════════════════════════════════ */
+const trendCfg = [
+  {k:'orders',   c:'#7B2FBE', vals:[72,76,70,82,78,85,80,88,84,92]},
+  {k:'revenue',  c:'#2ecc71', vals:[68,74,71,78,73,82,79,85,81,90]},
+  {k:'profit',   c:'#2ecc71', vals:[65,70,68,75,72,80,77,83,80,88]},
+  {k:'aov',      c:'#e74c3c', vals:[88,85,87,84,86,82,84,81,83,80]},
+  {k:'newusers', c:'#e8d44d', vals:[55,62,58,70,65,75,72,80,77,88]},
+  {k:'returning',c:'#d4537e', vals:[60,64,62,68,65,70,68,74,71,78]},
+  {k:'cart',     c:'#EF9F27', vals:[70,74,72,78,75,82,79,85,82,90]},
+  {k:'abandoned',c:'#e74c3c', vals:[85,82,84,80,83,79,81,78,80,77]}
+];
+trendCfg.forEach(t=>{
+  const el=document.getElementById('trend-'+t.k);
+  if(!el)return;
+  const max=Math.max(...t.vals);
+  t.vals.forEach(v=>{
+    const b=document.createElement('div');
+    b.className='trend-bar';
+    b.style.cssText=`height:${Math.round(v/max*100)}%;background:${t.c};opacity:.75;border-radius:1px;flex:1`;
+    el.appendChild(b);
+  });
+});
+
+/* ═══════════════════════════════════════════
+   COHORT GRID
+═══════════════════════════════════════════ */
+(function buildCohort(){
+  const grid=document.getElementById('cohort-grid');
+  if(!grid)return;
+  cohortData.forEach(row=>{
+    const lbl=document.createElement('div');lbl.className='rl';lbl.textContent=row.week;grid.appendChild(lbl);
+    row.vals.forEach((v,i)=>{
+      const cell=document.createElement('div');cell.className='rb';
+      if(v===null){
+        cell.style.cssText='background:#1a0c28;color:#444';cell.textContent='—';
+      } else {
+        const alpha=0.2+v/100*0.8;
+        cell.style.cssText=`background:rgba(123,47,190,${alpha});color:${v>60?'#fff':'#ddd'};cursor:pointer`;
+        cell.textContent=v+'%';
+        cell.title=`${row.week} → Wk${i+1}: ${v}% retained`;
+        cell.onclick=()=>openCohortModal(row.week,i+1,v);
+      }
+      grid.appendChild(cell);
+    });
+  });
+})();
+
+/* ═══════════════════════════════════════════
+   CITY BARS — Premium
+═══════════════════════════════════════════ */
+(function buildCityBars(){
+  const el=document.getElementById('city-bars');
+  if(!el)return;
+  const deltas=['+11.4%','+10.1%','+13.2%','+14.7%','+9.8%','+8.3%','+18.2%'];
+  const gradients=['linear-gradient(90deg,#7B2FBE,#a855f7)','linear-gradient(90deg,#6b2ab0,#9845e8)','linear-gradient(90deg,#6366f1,#818cf8)','linear-gradient(90deg,#5b62e8,#7b80f5)','linear-gradient(90deg,#4e56c8,#6266e0)','linear-gradient(90deg,#444ab0,#5c62c8)','linear-gradient(90deg,#3c3489,#5c52b0)'];
+  cities.forEach((c,i)=>{
+    const pct=Math.round(c.val/1.42*100);
+    const div=document.createElement('div');
+    div.className='city-bar-wrap';
+    div.onclick=()=>openModal('cities');
+    div.innerHTML=`
+      <div class="city-bar-header">
+        <span class="city-bar-name">${c.name}</span>
+        <span class="city-bar-val">₹${c.val}M</span>
+      </div>
+      <div class="city-bar-track">
+        <div class="city-bar-fill" style="width:0%;background:${gradients[i]}" data-w="${pct}"></div>
+      </div>
+      <div class="city-bar-delta">${deltas[i]} MoM</div>`;
+    el.appendChild(div);
+  });
+  setTimeout(()=>{
+    el.querySelectorAll('.city-bar-fill').forEach(b=>{
+      b.style.width=b.dataset.w+'%';
+    });
+  },400);
+})();
+
+/* ═══════════════════════════════════════════
+   PRODUCT LIST — Premium
+═══════════════════════════════════════════ */
+(function buildProducts(){
+  const el=document.getElementById('product-list');
+  if(!el)return;
+  const maxRev=0.48;
+  const prods=[
+    {name:'Amul Full Cream Milk 1L',  cat:'Dairy',      rev:'₹0.48M',revN:0.48,units:'1,24,000',delta:'+8.2%', color:'#7B2FBE'},
+    {name:"Lay's Classic Salted 26g", cat:'Snacks',     rev:'₹0.39M',revN:0.39,units:'1,95,000',delta:'+15.1%',color:'#a855f7'},
+    {name:'Aashirvaad Atta 5kg',      cat:'Grocery',    rev:'₹0.36M',revN:0.36,units:'52,000',  delta:'+6.4%', color:'#6366f1'},
+    {name:'Tropicana Orange 1L',      cat:'Beverages',  rev:'₹0.32M',revN:0.32,units:'89,000',  delta:'+11.3%',color:'#4fa3e8'},
+    {name:'Colgate Total 150g',       cat:'Personal',   rev:'₹0.28M',revN:0.28,units:'73,000',  delta:'+4.7%', color:'#22d67a'},
+    {name:'Banana (1 dozen)',         cat:'Fruits',     rev:'₹0.24M',revN:0.24,units:'1,42,000',delta:'+19.8%',color:'#f5a623'},
+    {name:'Maggi Noodles 4pk',        cat:'Snacks',     rev:'₹0.21M',revN:0.21,units:'98,000',  delta:'+7.3%', color:'#f0455f'},
+    {name:'Tomatoes 1kg',             cat:'Vegetables', rev:'₹0.19M',revN:0.19,units:'1,85,000',delta:'+22.1%',color:'#d4537e'},
+    {name:'Surf Excel 1kg',           cat:'Household',  rev:'₹0.17M',revN:0.17,units:'39,000',  delta:'+3.6%', color:'#EF9F27'},
+    {name:'Bournvita 750g',           cat:'Beverages',  rev:'₹0.15M',revN:0.15,units:'21,000',  delta:'+9.0%', color:'#818cf8'}
+  ];
+  prods.forEach((p,i)=>{
+    const div=document.createElement('div');
+    div.className='prod-item';
+    div.onclick=()=>openProductModal(i);
+    div.innerHTML=`
+      <div class="prod-rank">${i+1}</div>
+      <div class="prod-dot" style="background:${p.color};box-shadow:0 0 6px ${p.color}55"></div>
+      <div style="flex:1">
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-cat">${p.cat} · ${p.units} units</div>
+      </div>
+      <div class="prod-bar-wrap">
+        <div class="prod-bar-track">
+          <div class="prod-bar-fill" style="width:${Math.round(p.revN/maxRev*100)}%;background:${p.color}"></div>
+        </div>
+      </div>
+      <div class="prod-rev">${p.rev}</div>
+      <div class="prod-delta up">${p.delta}</div>`;
+    el.appendChild(div);
+  });
+  window._products=[
+    {name:'Amul Full Cream Milk 1L',  cat:'Dairy',      rev:'₹0.48M',units:'1,24,000',delta:'+8.2%', color:'#7B2FBE',insight:'Top-selling dairy product. High repeat purchase rate (4.2×/month). Consider bundling with Tropicana for ₹1,000+ combo deals.'},
+    {name:"Lay's Classic Salted 26g", cat:'Snacks',     rev:'₹0.39M',units:'1,95,000',delta:'+15.1%',color:'#a855f7',insight:'Highest unit volume product. Often added last-minute to carts (impulse add). Placement on cart page recommended.'},
+    {name:'Aashirvaad Atta 5kg',      cat:'Grocery',    rev:'₹0.36M',units:'52,000',  delta:'+6.4%', color:'#6366f1',insight:'Steady staple with consistent demand. Subscription potential — 38% of buyers purchase monthly.'},
+    {name:'Tropicana Orange 1L',      cat:'Beverages',  rev:'₹0.32M',units:'89,000',  delta:'+11.3%',color:'#4fa3e8',insight:'Premium beverage growing strongly. Summers driving 23% higher May demand vs Feb average.'},
+    {name:'Colgate Total 150g',       cat:'Personal',   rev:'₹0.28M',units:'73,000',  delta:'+4.7%', color:'#22d67a',insight:'Personal care staple. Low margin (12%) but high loyalty — 72% of buyers are repeat.'},
+    {name:'Banana (1 dozen)',         cat:'Fruits',     rev:'₹0.24M',units:'1,42,000',delta:'+19.8%',color:'#f5a623',insight:'Seasonal surge in May. Mango season boosting all fruit purchases. Best margin in category at 24%.'},
+    {name:'Maggi Noodles 4pk',        cat:'Snacks',     rev:'₹0.21M',units:'98,000',  delta:'+7.3%', color:'#f0455f',insight:'Late-night (10 PM–12 AM) top-seller. Strong with Gen-Z segment (18–24 yrs).'},
+    {name:'Tomatoes 1kg',             cat:'Vegetables', rev:'₹0.19M',units:'1,85,000',delta:'+22.1%',color:'#d4537e',insight:'Highest growth product this month. Price stabilised at ₹28/kg after March spike. Essential daily vegetable.'},
+    {name:'Surf Excel 1kg',           cat:'Household',  rev:'₹0.17M',units:'39,000',  delta:'+3.6%', color:'#EF9F27',insight:'Monthly replenishment product. Slow growth — competition from Ariel. Bundle with dishwashing liquid for uplift.'},
+    {name:'Bournvita 750g',           cat:'Beverages',  rev:'₹0.15M',units:'21,000',  delta:'+9.0%', color:'#818cf8',insight:'Strong with family segments. High AOV when paired with Amul Milk. Subscription model would suit this product.'}
+  ];
+})();
+
+/* ═══════════════════════════════════════════
+   PINCODE LIST — Premium
+═══════════════════════════════════════════ */
+(function buildPincodes(){
+  const el=document.getElementById('pincode-list');
+  if(!el)return;
+  pincodes.forEach((p,i)=>{
+    const div=document.createElement('div');
+    div.className='pin-item';
+    div.onclick=()=>openPincodeModal(i);
+    div.innerHTML=`
+      <div class="pin-rank">${i+1}</div>
+      <div class="pin-info">
+        <div class="pin-name">${p.area}</div>
+        <div class="pin-code">PIN ${p.code}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="pin-orders">${p.orders.toLocaleString('en-IN')}</div>
+        <div class="pin-delta up">${p.delta}</div>
+      </div>`;
+    el.appendChild(div);
+  });
+})();
+
+/* ═══════════════════════════════════════════
+   HOURLY HEATMAP
+═══════════════════════════════════════════ */
+(function buildHeatmap(){
+  const el=document.getElementById('heatmap');
+  if(!el)return;
+  const maxH=Math.max(...hourData);
+  const labels=['12AM','1','2','3','4','5','6','7','8','9','10','11','12PM','1','2','3','4','5','6','7','8','9','10','11PM'];
+  hourData.forEach((v,i)=>{
+    const cell=document.createElement('div');
+    const int=v/maxH;
+    cell.className='heatmap-cell';
+    cell.style.cssText=`flex:1;height:${Math.max(6,Math.round(int*85))}px;background:rgba(123,47,190,${0.12+int*0.88});border-radius:3px;cursor:pointer`;
+    cell.title=`${labels[i]}: ${v.toLocaleString('en-IN')} orders`;
+    cell.onclick=()=>openHourModal(i,v,int);
+    el.appendChild(cell);
+  });
+})();
+
+/* ═══════════════════════════════════════════
+   RING ANIMATIONS
+═══════════════════════════════════════════ */
+function animateRings(){
+  [{id:'ring1',val:20.1},{id:'ring2',val:68.4},{id:'ring3',val:61.5},{id:'ring4',val:20.7}].forEach(r=>{
+    const el=document.getElementById(r.id);
+    if(!el)return;
+    const circ=2*Math.PI*28;
+    setTimeout(()=>{el.style.strokeDasharray=`${circ*(r.val/100)} ${circ}`;},350);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   GBAR ANIMATIONS
+═══════════════════════════════════════════ */
+function animateBars(){
+  document.querySelectorAll('.gbar-fill[data-w]').forEach(el=>{
+    setTimeout(()=>{el.style.width=el.dataset.w+'%';},200);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   TAB SWITCH
+═══════════════════════════════════════════ */
+const _chartsInit = {0:true,1:false,2:false,3:false};
+function switchTab(idx){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.page').forEach((p,i)=>{
+    if(i===idx){p.style.display='flex';p.classList.remove('fade-in');void p.offsetWidth;p.classList.add('fade-in');}
+    else{p.style.display='none';}
+  });
+  if(idx===2){setTimeout(animateRings,400);}
+  if(idx===0){setTimeout(animateBars,500);}
+  // Lazy-init charts for pages that haven't been shown yet
+  if(!_chartsInit[idx]){
+    _chartsInit[idx]=true;
+    setTimeout(()=>{
+      Object.values(Chart.instances).forEach(c=>{
+        try{c.resize();}catch(e){}
+      });
+    },100);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MODAL FUNCTIONS
+═══════════════════════════════════════════ */
+function openModal(key){
+  const d=modalData[key];
+  if(!d)return;
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-title">${d.title}</div>
+    <div class="modal-sub">${d.sub}</div>
+    <div class="modal-stat-row">
+      ${d.stats.map(s=>`<div class="mstat"><div class="mstat-v" style="color:${s.c}">${s.v}</div><div class="mstat-l">${s.l}</div></div>`).join('')}
+    </div>
+    <div class="insight-box">💡 ${d.insight}</div>
+    <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">Breakdown</div>
+    <div class="modal-list">
+      ${d.list.map((item,i)=>`<div class="ml-item">
+        <div class="ml-rank">#${i+1}</div>
+        <div class="ml-name" style="flex:1">${item.n}</div>
+        <div class="ml-bar"><div class="ml-fill" style="width:${item.pct}%;background:var(--purple)"></div></div>
+        <div class="ml-val">${item.v}</div>
+      </div>`).join('')}
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openDayModal(idx){
+  const d=idx+1;
+  const r=rev[idx],p=pft[idx],o=ord[idx];
+  const isMax=r===Math.max(...rev), isMin=r===Math.min(...rev);
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-title">May ${d}, 2026 — Daily Breakdown</div>
+    <div class="modal-sub">Day ${d} of 31 · ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(d+2)%7]} ${isMax?'🏆 Peak Day':isMin?'📉 Lowest Day':''}</div>
+    <div class="modal-stat-row">
+      <div class="mstat"><div class="mstat-v" style="color:var(--purple)">₹${r.toFixed(3)}M</div><div class="mstat-l">Revenue</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--green)">₹${p.toFixed(3)}M</div><div class="mstat-l">Profit</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--amber)">${o.toLocaleString('en-IN')}</div><div class="mstat-l">Orders</div></div>
+    </div>
+    <div class="insight-box">💡 ${isMax?'🏆 Highest revenue day of May — peak demand from weekend shopping + festival purchases.':isMin?'📉 Lowest revenue day — likely mid-week slump. Target with Tuesday/Wednesday discount campaigns.':'Revenue is '+(r>0.310?'above':'below')+' the ₹0.295M daily average. Avg order value on this day: ₹'+(r*1000000/o).toFixed(0)+'.'}</div>
+    <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">Category Revenue Estimate</div>
+    <div class="modal-list">
+      ${['Grocery','Snacks','Fruits','Household','Dairy','Personal Care'].map((cat,i)=>{
+        const share=[0.22,0.18,0.17,0.16,0.14,0.13][i];
+        return `<div class="ml-item">
+          <div class="ml-name" style="flex:1">${cat}</div>
+          <div class="ml-bar"><div class="ml-fill" style="width:${Math.round(share*100/0.22*100)}%;background:var(--purple)"></div></div>
+          <div class="ml-val">₹${(r*share*1000).toFixed(1)}k</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openCohortModal(week,wkNum,val){
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-title">${week} → Week ${wkNum} Retention</div>
+    <div class="modal-sub">${val}% of users still active after ${wkNum} week${wkNum>1?'s':''}</div>
+    <div class="modal-stat-row">
+      <div class="mstat"><div class="mstat-v" style="color:var(--purple)">${val}%</div><div class="mstat-l">Retained</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--red)">${100-val}%</div><div class="mstat-l">Churned</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--green)">${val>=70?'🌟 Strong':val>=55?'✅ Good':'⚠ At Risk'}</div><div class="mstat-l">Status</div></div>
+    </div>
+    <div class="insight-box">💡 ${val>=70?`Exceptional cohort retention. Zepto Pass promo or exclusive offer likely boosted Week ${wkNum} engagement for ${week}. Replicate this campaign for June cohorts.`:val>=55?`Healthy retention — daily deal nudges and push notifications are working. Target the ${100-val}% churned segment with a "We miss you" 20% discount.`:`Churn risk detected. The ${100-val}% lost users should receive an urgent win-back campaign within 48 hours. Offer free delivery for next 3 orders.`}</div>
+    <div class="modal-list">
+      <div class="ml-item"><div class="ml-name" style="flex:1">Users in this cohort</div><div class="ml-val">~25,000</div></div>
+      <div class="ml-item"><div class="ml-name" style="flex:1">Still active at Wk ${wkNum}</div><div class="ml-val">${Math.round(250*val)}</div></div>
+      <div class="ml-item"><div class="ml-name" style="flex:1">Revenue from retained</div><div class="ml-val">₹${(Math.round(250*val)*915/1000000).toFixed(2)}M</div></div>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openFunnelModal(stage){
+  const data={
+    visits:  {title:'App Visits',     n:'4,82,000', pct:'100%', c:'#2a1a4a', insight:'Total unique app sessions in May 2026. Driven by 18,000 daily organic opens + 12,000 from push notifications. Avg session duration: 4.2 min.', actions:'Install-to-open rate: 78%. Source: Google Play (42%), App Store (31%), Direct (27%).'},
+    views:   {title:'Product Views',  n:'4,24,160', pct:'88%',  c:'#3a1a5e', insight:'88% of visitors browse at least one product — strong intent signal. 12% bounced at home screen. Top browsed: Grocery (34%), Snacks (28%), Fruits (19%).', actions:'Bounce reduction: A/B test personalised homepage → +6pp improvement in pilot (May 10–16).'},
+    cart:    {title:'Added to Cart',  n:'1,46,200', pct:'30.3%',c:'#4e1e7a', insight:'⚠ Biggest drop-off in the funnel (−57.7%). 2,77,960 product-viewers did NOT add to cart. Top barrier: price sensitivity and "out of stock" messages.', actions:'Fix: Reduce OOS rate to <2% (currently 4.1%). Launch price-match guarantee for top 50 SKUs.'},
+    checkout:{title:'Checkout Init',  n:'1,14,000', pct:'23.6%',c:'#62259a', insight:'22% of cart-adders abandoned before checkout. Main reason: delivery fee shock (₹40 displayed at checkout). Removing fee for orders >₹500 would add ~8,000 orders.', actions:'Pilot: Free delivery above ₹499 for new users (Jun 1–15). Projected +12% checkout rate.'},
+    payment: {title:'Payment Initiated',n:'1,08,500',pct:'22.5%',c:'#6e2aae',insight:'4.8% drop from checkout to payment — lower than industry avg (8%). Failed payments: 1.2% (UPI timeout + bank downtime). COD option reduces payment abandonment in Tier-2.', actions:'Integrate NACH mandate for repeat orders. Target <0.8% payment failure by June.'},
+    completed:{title:'Completed Orders',n:'1,00,000',pct:'20.7%',c:'#7B2FBE',insight:'Overall funnel conversion of 20.7% — up from 18.9% in April. Each 1pp improvement = ~4,820 additional orders = ~₹44L additional revenue monthly.', actions:'June target: 22% conversion. Focus on cart-to-checkout improvement (biggest lever).'}
+  };
+  const s=data[stage];
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-title">Funnel Stage: ${s.title}</div>
+    <div class="modal-sub">May 2026 · ${s.n} users reached this stage</div>
+    <div class="modal-stat-row">
+      <div class="mstat"><div class="mstat-v" style="color:${s.c}">${s.n}</div><div class="mstat-l">Users</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--purple-l)">${s.pct}</div><div class="mstat-l">of App Visits</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--green)">₹${(parseInt(s.n.replace(/,/g,''))*915/1000000).toFixed(2)}M</div><div class="mstat-l">Revenue Potential</div></div>
+    </div>
+    <div class="insight-box">💡 ${s.insight}</div>
+    <div style="background:#1e1e38;border-radius:8px;padding:11px 13px;font-size:11px;color:var(--sub);line-height:1.7;border-left:3px solid var(--green)">🎯 <strong style="color:var(--green)">Action:</strong> ${s.actions}</div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openHourModal(hr,v,int){
+  const labels=['12AM','1AM','2AM','3AM','4AM','5AM','6AM','7AM','8AM','9AM','10AM','11AM','12PM','1PM','2PM','3PM','4PM','5PM','6PM','7PM','8PM','9PM','10PM','11PM'];
+  const isPeak=hr>=18&&hr<=21, isMorn=hr>=7&&hr<=10;
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-title">${labels[hr]} — Hourly Order Detail</div>
+    <div class="modal-sub">Average across all 31 days of May 2026</div>
+    <div class="modal-stat-row">
+      <div class="mstat"><div class="mstat-v" style="color:var(--purple)">${v.toLocaleString('en-IN')}</div><div class="mstat-l">Avg Orders/hr</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--green)">₹${(v*915/100000).toFixed(2)}M</div><div class="mstat-l">Hourly Revenue</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--amber)">${Math.round(int*100)}%</div><div class="mstat-l">% of Peak (9PM)</div></div>
+    </div>
+    <div class="insight-box">💡 ${isPeak?'🔥 Peak evening window. Grocery restocking + dinner ingredients drive demand. Push notification campaigns sent at 6:30 PM achieve 3.4× normal CTR. Ensure full dark store inventory before 5 PM.':isMorn?'📈 Morning surge — breakfast items (milk, bread, eggs, juice) dominate. Subscription orders auto-process here. Average delivery time dips to 7.1 min (lowest of day) due to low traffic.':'Regular demand period. Consider time-limited flash deals to activate latent demand during off-peak hours.'}</div>
+    <div class="modal-list">
+      <div class="ml-item"><div class="ml-name" style="flex:1">Top category at this hour</div><div class="ml-val">${isPeak?'Grocery':isMorn?'Dairy':'Snacks'}</div></div>
+      <div class="ml-item"><div class="ml-name" style="flex:1">Avg delivery time</div><div class="ml-val">${isPeak?'9.8 min':isMorn?'7.1 min':'8.2 min'}</div></div>
+      <div class="ml-item"><div class="ml-name" style="flex:1">Cancellation rate</div><div class="ml-val">${isPeak?'0.6%':isMorn?'0.4%':'0.9%'}</div></div>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openProductModal(idx){
+  const p=window._products[idx];
+  if(!p)return;
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-title">#${idx+1} — ${p.name}</div>
+    <div class="modal-sub">Category: ${p.cat} · May 2026</div>
+    <div class="modal-stat-row">
+      <div class="mstat"><div class="mstat-v" style="color:${p.color}">${p.rev}</div><div class="mstat-l">Revenue</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--green)">${p.delta}</div><div class="mstat-l">MoM Growth</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--blue)">${p.units}</div><div class="mstat-l">Units Sold</div></div>
+    </div>
+    <div class="insight-box">💡 ${p.insight}</div>
+    <div class="modal-list">
+      <div class="ml-item"><div class="ml-name" style="flex:1">Rank in May</div><div class="ml-val">#${idx+1} of 10</div></div>
+      <div class="ml-item"><div class="ml-name" style="flex:1">Revenue share (total)</div><div class="ml-val">${(parseFloat(p.rev.replace('₹','').replace('M',''))/9.15*100).toFixed(1)}%</div></div>
+      <div class="ml-item"><div class="ml-name" style="flex:1">Repeat purchase rate</div><div class="ml-val">${[4.2,3.1,3.8,2.9,2.4,4.8,2.2,5.1,1.9,2.7][idx]}×/month</div></div>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openPincodeModal(idx){
+  const p=pincodes[idx];
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-title">${p.area}</div>
+    <div class="modal-sub">PIN: ${p.code} · ${p.orders.toLocaleString('en-IN')} orders in May 2026</div>
+    <div class="modal-stat-row">
+      <div class="mstat"><div class="mstat-v" style="color:var(--purple)">${p.orders.toLocaleString('en-IN')}</div><div class="mstat-l">Orders</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--green)">${p.delta}</div><div class="mstat-l">MoM Growth</div></div>
+      <div class="mstat"><div class="mstat-v" style="color:var(--blue)">₹${(p.orders*915/1000000).toFixed(2)}M</div><div class="mstat-l">Revenue</div></div>
+    </div>
+    <div class="insight-box">💡 ${['High-density residential + office area. Peak orders: 8–9 AM (breakfast), 7–8 PM (dinner). 3 dark stores cover this zone with avg 7.8 min delivery.','Government offices + retail hub. Lunch delivery 12–2 PM is 34% of daily volume. High AOV (₹1,120) due to corporate orders.','Premium retail corridor. High-income demographic drives Personal Care and Premium Grocery above city average. Zepto Pass adoption: 74%.','IT hub with young professionals. Highest repeat purchase rate (4.1×/month). Late-night orders (10 PM+) = 18% of volume.','Mixed residential. Strong Dairy and Grocery demand. Regional preference for South Indian staples — consider category expansion.','Cultural hub. Highest COD percentage (28%) of any top pincode. Festival-season demand spikes 3× in Oct–Nov.'][idx]}</div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+function closeModalBg(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ═══════════════════════════════════════════
+   SEARCH
+═══════════════════════════════════════════ */
+function handleSearch(v){
+  const q=v.toLowerCase().trim();
+  document.querySelectorAll('.card').forEach(c=>{
+    c.style.opacity=(!q||c.textContent.toLowerCase().includes(q))?'1':'0.25';
+    c.style.transition='opacity .2s';
+  });
+}
+
+/* ═══════════════════════════════════════════
+   EXPORT
+═══════════════════════════════════════════ */
+function exportData(){
+  const d={
+    period:'May 2026',generated:new Date().toISOString(),
+    revenue:'₹9.15M',orders:100000,profit:'₹1.84M',margin:'20.1%',
+    retention:'61.5%',conversion:'20.7%',aov:'₹915',newUsers:38470,
+    cities:cities.map(c=>({city:c.name,revenue:'₹'+c.val+'M'})),
+    topCategory:{name:'Grocery',revenue:'₹2.01M',share:'22%'}
+  };
+  const a=document.createElement('a');
+  a.href='data:application/json,'+encodeURIComponent(JSON.stringify(d,null,2));
+  a.download='zepto_may2026.json';a.click();
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+/* ═══════════════════════════════════════════
+   LIVE CLOCK (IST)
+═══════════════════════════════════════════ */
+function updateClock(){
+  const el=document.getElementById('liveClock');
+  if(!el)return;
+  const now=new Date();
+  const ist=new Date(now.getTime()+5.5*3600000);
+  const h=String(ist.getUTCHours()).padStart(2,'0');
+  const m=String(ist.getUTCMinutes()).padStart(2,'0');
+  const s=String(ist.getUTCSeconds()).padStart(2,'0');
+  el.textContent=`${h}:${m}:${s} IST`;
+}
+updateClock();
+setInterval(updateClock,1000);
+
+/* ═══════════════════════════════════════════
+   ANIMATED COUNTERS
+═══════════════════════════════════════════ */
+function animateCounters(){
+  document.querySelectorAll('.counter').forEach(el=>{
+    const target=parseFloat(el.dataset.val);
+    const prefix=el.dataset.prefix||'';
+    const suffix=el.dataset.suffix||'';
+    const fmt=el.dataset.format;
+    const dur=1600;
+    const start=performance.now();
+    function step(now){
+      const t=Math.min((now-start)/dur,1);
+      const ease=1-Math.pow(1-t,4);
+      const val=target*ease;
+      let display;
+      if(fmt==='indian'){
+        display=Math.round(val).toLocaleString('en-IN');
+      } else {
+        display=val.toFixed(2);
+      }
+      el.textContent=prefix+display+suffix;
+      if(t<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+setTimeout(animateCounters,300);
+
+/* ═══════════════════════════════════════════
+   AI PANEL TOGGLE
+═══════════════════════════════════════════ */
+function showAIPanel(){
+  const panel=document.getElementById('aiPanel');
+  if(!panel)return;
+  if(panel.style.display==='none'){
+    panel.style.display='flex';
+    panel.style.animation='fadeIn .35s ease';
+  } else {
+    panel.style.display='none';
+  }
+}
+
+/* ═══════════════════════════════════════════
+   CHART TOOLTIP UPGRADE
+═══════════════════════════════════════════ */
+Chart.defaults.plugins.tooltip.backgroundColor='rgba(18,18,40,.95)';
+Chart.defaults.plugins.tooltip.borderColor='rgba(168,85,247,.4)';
+Chart.defaults.plugins.tooltip.borderWidth=1;
+Chart.defaults.plugins.tooltip.titleColor='#a855f7';
+Chart.defaults.plugins.tooltip.bodyColor='#b0b0d0';
+Chart.defaults.plugins.tooltip.padding=12;
+Chart.defaults.plugins.tooltip.cornerRadius=10;
+
+setTimeout(animateBars,600);
+</script>
+</body>
+</html>
